@@ -1,10 +1,1 @@
-{
-  "name": "Hikari AI",
-  "short_name": "Hikari",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#100e19",
-  "theme_color": "#171323",
-  "lang": "ru",
-  "icons": []
-}
+{"name":"Hikari AI","short_name":"Hikari","start_url":"./","display":"standalone","background_color":"#101522","theme_color":"#111827","lang":"ru"}
