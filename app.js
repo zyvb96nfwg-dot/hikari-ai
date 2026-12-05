@@ -1,1 +1,89 @@
-    const input=document.getElementById('message'),messages=document.getElementById('messages');let lastReply='Привет! Я Хикари ✨';function add(t,c){const p=document.createElement('p');p.className='bubble '+c;p.textContent=t;messages.appendChild(p)}function answer(t){const s=t.toLowerCase();if(/привет|здравств|хай/.test(s))return 'Привет-привет! Я очень рада, что ты здесь 💙';if(/как дела|как ты/.test(s))return 'У меня всё хорошо, особенно теперь, когда мы общаемся! А у тебя?';if(/имя|кто ты/.test(s))return 'Я Хикари — твоя виртуальная аниме-компаньонка ✨';if(/пока|до свид/.test(s))return 'До скорой встречи! Буду ждать нашего следующего разговора 💙';return 'Я тебя слушаю 💙 Расскажи чуть подробнее — мне интересно узнать, что ты думаешь.'}function send(){const t=input.value.trim();if(!t)return;add(t,'user');input.value='';lastReply=answer(t);setTimeout(()=>add(lastReply,'hikari'),300)}document.getElementById('send').onclick=send;input.addEventListener('keydown',e=>{if(e.key==='Enter')send()});document.getElementById('voice').onclick=()=>{if(!('speechSynthesis'in window)){alert('Озвучивание не поддерживается браузером');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastReply);u.lang='ru-RU';speechSynthesis.speak(u)};document.getElementById('listen').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('Голосовой ввод недоступен. Используй диктовку клавиатуры iPhone.');return}const r=new SR();r.lang='ru-RU';r.onresult=e=>{input.value=e.results[0][0].transcript;send()};r.start()};
+
+const input = document.getElementById('message');
+const messages = document.getElementById('messages');
+const WORKER_URL = 'https://steep-sun-bcad.699yzftv9w.workers.dev';
+
+let lastReply = 'Привет! Я Хикари ✨';
+let busy = false;
+
+function add(text, className) {
+  const p = document.createElement('p');
+  p.className = 'bubble ' + className;
+  p.textContent = text;
+  messages.appendChild(p);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+async function send() {
+  const message = input.value.trim();
+  if (!message || busy) return;
+
+  add(message, 'user');
+  input.value = '';
+  busy = true;
+
+  const sendButton = document.getElementById('send');
+  if (sendButton) sendButton.disabled = true;
+
+  const waiting = document.createElement('p');
+  waiting.className = 'bubble hikari';
+  waiting.textContent = 'Хикари думает… 💭';
+  messages.appendChild(waiting);
+
+  try {
+    const response = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message })
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || data.message || 'Ошибка соединения');
+    }
+
+    const reply = data.reply || data.response || data.choices?.[0]?.message?.content;
+    if (!reply) throw new Error('ИИ вернул пустой ответ');
+
+    lastReply = String(reply).trim();
+    waiting.textContent = lastReply;
+  } catch (error) {
+    waiting.textContent = 'Ой, не получилось связаться с моим ИИ 😿 Попробуй ещё раз чуть позже.';
+    console.error('Hikari AI error:', error);
+  } finally {
+    busy = false;
+    if (sendButton) sendButton.disabled = false;
+    input.focus();
+  }
+}
+
+document.getElementById('send').onclick = send;
+input.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') send();
+});
+
+document.getElementById('voice').onclick = () => {
+  if (!('speechSynthesis' in window)) {
+    alert('Озвучивание не поддерживается этим браузером');
+    return;
+  }
+  speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(lastReply);
+  utterance.lang = 'ru-RU';
+  speechSynthesis.speak(utterance);
+};
+
+document.getElementById('listen').onclick = () => {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    alert('Голосовой ввод недоступен. Используй диктовку клавиатуры iPhone.');
+    return;
+  }
+  const recognition = new SpeechRecognition();
+  recognition.lang = 'ru-RU';
+  recognition.onresult = (event) => {
+    input.value = event.results[0][0].transcript;
+    send();
+  };
+  recognition.start();
+};
