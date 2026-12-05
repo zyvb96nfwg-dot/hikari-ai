@@ -87,3 +87,10 @@ document.getElementById('listen').onclick = () => {
   };
   recognition.start();
 };
+function changeOutfit(number) {
+  const image = document.getElementById("hikari-image");
+
+  if (!image) return;
+
+  image.src = `images/hikari_outfit_${number}.png`;
+}
