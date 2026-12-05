@@ -1,7 +1,5 @@
-
 const input = document.getElementById('message');
 const messages = document.getElementById('messages');
-
 const WORKER_URL = 'https://steep-sun-bcad.699yzftv9w.workers.dev';
 
 let lastReply = 'Привет! Я Хикари ✨';
@@ -9,6 +7,8 @@ let busy = false;
 let voiceEnabled = false;
 let listening = false;
 let recognition = null;
+let currentAudio = null;
+let currentAudioUrl = null;
 
 const voiceToggle = document.getElementById('voiceToggle');
 const listenToggle = document.getElementById('listenToggle');
@@ -25,22 +25,55 @@ function add(text, className) {
   messages.scrollTop = messages.scrollHeight;
 }
 
-function speak(text) {
-  if (!voiceEnabled || !('speechSynthesis' in window)) return;
+function stopAudio() {
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio = null;
+  }
+  if (currentAudioUrl) {
+    URL.revokeObjectURL(currentAudioUrl);
+    currentAudioUrl = null;
+  }
+}
 
-  speechSynthesis.cancel();
+function makeAudioButton(container, audioBase64) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = '▶ Слушать Хикари';
 
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'ru-RU';
-  utterance.rate = 1;
-  utterance.pitch = 1.05;
+  button.addEventListener('click', async () => {
+    try {
+      stopAudio();
 
-  speechSynthesis.speak(utterance);
+      const binary = atob(audioBase64);
+      const bytes = new Uint8Array(binary.length);
+
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+
+      const blob = new Blob([bytes], { type: 'audio/mpeg' });
+      currentAudioUrl = URL.createObjectURL(blob);
+      currentAudio = new Audio(currentAudioUrl);
+
+      button.textContent = '⏳ Загружаю голос…';
+      await currentAudio.play();
+      button.textContent = '▶ Повторить голос';
+
+      currentAudio.onended = () => {
+        button.textContent = '▶ Слушать ещё раз';
+      };
+    } catch (error) {
+      button.textContent = 'Не удалось воспроизвести. Нажми ещё раз.';
+      console.error('Hikari audio error:', error);
+    }
+  });
+
+  container.appendChild(button);
 }
 
 async function send() {
   const message = input.value.trim();
-
   if (!message || busy) return;
 
   add(message, 'user');
@@ -61,7 +94,7 @@ async function send() {
     const response = await fetch(WORKER_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message })
+      body: JSON.stringify({ message, voice: voiceEnabled })
     });
 
     const data = await response.json();
@@ -70,25 +103,27 @@ async function send() {
       throw new Error(data.error || data.message || 'Ошибка соединения');
     }
 
-    const reply =
-      data.reply ||
-      data.response ||
+    const reply = data.reply || data.response ||
       data.choices?.[0]?.message?.content;
 
-    if (!reply) {
-      throw new Error('ИИ вернул пустой ответ');
-    }
+    if (!reply) throw new Error('ИИ вернул пустой ответ');
 
     lastReply = String(reply).trim();
     waiting.textContent = lastReply;
 
+    if (voiceEnabled && data.audio) {
+      makeAudioButton(waiting, data.audio);
+    } else if (voiceEnabled) {
+      const note = document.createElement('span');
+      note.textContent = ' Голос пока не удалось получить. Ответ доступен текстом.';
+      waiting.appendChild(note);
+    }
+
     messages.scrollTop = messages.scrollHeight;
-    speak(lastReply);
 
   } catch (error) {
     waiting.textContent =
       'Ой, не получилось связаться с моим ИИ 😿 Попробуй ещё раз чуть позже.';
-
     console.error('Hikari AI error:', error);
 
   } finally {
@@ -104,7 +139,6 @@ input.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') send();
 });
 
-/* Автоматическая озвучка */
 voiceToggle.addEventListener('click', () => {
   voiceEnabled = !voiceEnabled;
 
@@ -115,14 +149,9 @@ voiceToggle.addEventListener('click', () => {
   voiceToggle.classList.toggle('active', voiceEnabled);
   voiceToggle.setAttribute('aria-pressed', String(voiceEnabled));
 
-  if (!voiceEnabled && 'speechSynthesis' in window) {
-    speechSynthesis.cancel();
-  } else if (voiceEnabled) {
-    speak(lastReply);
-  }
+  if (!voiceEnabled) stopAudio();
 });
 
-/* Голосовой разговор */
 function stopListening() {
   listening = false;
 
@@ -138,13 +167,10 @@ function stopListening() {
 
 function startListening() {
   const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
+    window.SpeechRecognition || window.webkitSpeechRecognition;
 
   if (!SpeechRecognition) {
-    alert(
-      'Голосовой разговор не поддерживается этим браузером. На iPhone можно использовать диктовку клавиатуры.'
-    );
+    alert('Голосовой разговор не поддерживается этим браузером. На iPhone можно использовать диктовку клавиатуры.');
     return;
   }
 
@@ -167,7 +193,6 @@ function startListening() {
 
   recognition.onerror = (event) => {
     console.log('Распознавание речи:', event.error);
-
     if (event.error === 'not-allowed') {
       alert('Разреши Safari доступ к микрофону.');
       stopListening();
@@ -177,8 +202,7 @@ function startListening() {
   recognition.onend = () => {
     if (listening) {
       listening = false;
-      listenToggle.textContent =
-        '🎙️ Голосовой разговор: выкл.';
+      listenToggle.textContent = '🎙️ Голосовой разговор: выкл.';
       listenToggle.classList.remove('active');
       listenToggle.setAttribute('aria-pressed', 'false');
     }
@@ -186,13 +210,10 @@ function startListening() {
 
   try {
     recognition.start();
-
     listening = true;
-    listenToggle.textContent =
-      '🎙️ Завершить голосовой разговор';
+    listenToggle.textContent = '🎙️ Завершить голосовой разговор';
     listenToggle.classList.add('active');
     listenToggle.setAttribute('aria-pressed', 'true');
-
   } catch (error) {
     console.error(error);
     stopListening();
@@ -201,14 +222,10 @@ function startListening() {
 }
 
 listenToggle.addEventListener('click', () => {
-  if (listening) {
-    stopListening();
-  } else {
-    startListening();
-  }
+  if (listening) stopListening();
+  else startListening();
 });
 
-/* Шторка образов */
 function openDrawer() {
   outfitDrawer.classList.add('open');
   outfitDrawer.setAttribute('aria-hidden', 'false');
@@ -223,37 +240,31 @@ outfitOpen.addEventListener('click', openDrawer);
 outfitClose.addEventListener('click', closeDrawer);
 
 outfitDrawer.addEventListener('click', (event) => {
-  if (event.target === outfitDrawer) {
-    closeDrawer();
-  }
+  if (event.target === outfitDrawer) closeDrawer();
 });
 
-/* Загрузка картинок с обоими вариантами расширения */
 function loadHikariImage(number) {
-  const base = `images/hikari_outfit_${number}`;
+  const base = \`images/hikari_outfit_\${number}\`;
   const extensions = ['png', 'PNG'];
   let attempt = 0;
 
   hikariImage.onerror = () => {
     attempt++;
-
     if (attempt < extensions.length) {
-      hikariImage.src = `${base}.${extensions[attempt]}`;
+      hikariImage.src = \`\${base}.\${extensions[attempt]}\`;
     } else {
       console.error('Не удалось загрузить образ Хикари:', base);
     }
   };
 
-  hikariImage.src = `${base}.${extensions[attempt]}`;
+  hikariImage.src = \`\${base}.\${extensions[attempt]}\`;
 }
 
-/* Проверка начального изображения */
 hikariImage.onerror = () => {
   hikariImage.onerror = null;
   hikariImage.src = 'images/hikari_outfit_1.PNG';
 };
 
-/* Переключение нарядов */
 document.querySelectorAll('.outfit-option').forEach((button) => {
   button.addEventListener('click', () => {
     const number = button.dataset.outfit;
@@ -261,4 +272,5 @@ document.querySelectorAll('.outfit-option').forEach((button) => {
     closeDrawer();
   });
 });
+
 loadHikariImage(1);
