@@ -127,7 +127,8 @@ async function send() {
     } else if (voiceEnabled) {
       const note = document.createElement('span');
       note.textContent =
-        ' Голос пока не удалось получить. Ответ доступен текстом.';
+        ' Ошибка ElevenLabs: ' +
+        (data.audioError || 'Причина пока не определена');
       waiting.appendChild(note);
     }
 
