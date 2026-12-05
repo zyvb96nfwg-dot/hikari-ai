@@ -261,3 +261,4 @@ document.querySelectorAll('.outfit-option').forEach((button) => {
     closeDrawer();
   });
 });
+loadHikariImage(1);
