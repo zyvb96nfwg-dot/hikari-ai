@@ -1,11 +1,84 @@
+
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111827"><title>Hikari AI</title><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"></head>
-<body><main class="app"><header><span>✦</span><div><h1>Hikari AI</h1><p>Твоя аниме-компаньонка</p></div></header><section class="stage">
-  <img id="hikari-image" src="images/hikari_outfit_1.png" alt="Хикари">
-  <p>● Хикари рядом</p>
-  <div class="outfit-buttons">
-    <button onclick="changeOutfit(1)">Школьная форма</button>
-    <button onclick="changeOutfit(2)">Без пиджака</button>
-    <button onclick="changeOutfit(3)">Голубое платье</button>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Hikari AI</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <span>✦</span>
+      <div>
+        <h1>Hikari AI</h1>
+        <p>Твоя аниме-компаньонка</p>
+      </div>
+    </header>
+
+    <section class="stage">
+      <img id="hikari-image"
+           src="images/hikari_outfit_1.png"
+           alt="Хикари">
+      <p>● Хикари рядом</p>
+    </section>
+
+    <section class="chat">
+      <div id="messages" aria-live="polite">
+        <p class="bubble hikari">
+          Привет! Я Хикари. Рада тебя видеть ✨ О чём поговорим?
+        </p>
+      </div>
+
+      <div class="controls">
+        <input id="message"
+               placeholder="Напиши Хикари..."
+               autocomplete="off">
+        <button id="send" aria-label="Отправить">➤</button>
+      </div>
+
+      <div class="extras">
+        <button id="voiceToggle" aria-pressed="false">
+          🔊 Озвучивать ответы: выкл.
+        </button>
+        <button id="listenToggle" aria-pressed="false">
+          🎙️ Голосовой разговор: выкл.
+        </button>
+        <button id="outfitOpen">
+          👗 Образы Хикари
+        </button>
+      </div>
+    </section>
+
+    <footer>Hikari AI · Всегда рядом ✨</footer>
+  </main>
+
+  <div id="outfitDrawer" class="drawer" aria-hidden="true">
+    <div class="drawer-panel">
+      <div class="drawer-handle"></div>
+      <h2>Выбери образ Хикари</h2>
+
+      <div class="outfit-options">
+        <button class="outfit-option" data-outfit="1">
+          Школьная форма
+        </button>
+        <button class="outfit-option" data-outfit="2">
+          Без пиджака
+        </button>
+        <button class="outfit-option" data-outfit="3">
+          Голубое платье
+        </button>
+      </div>
+
+      <button id="outfitClose" class="drawer-close">
+        Закрыть
+      </button>
+    </div>
   </div>
-</section><section class="chat"><div id="messages"><p class="bubble hikari">Привет! Я Хикари. Рада тебя видеть ✨ О чём поговорим?</p></div><div class="controls"><input id="message" placeholder="Напиши Хикари..." autocomplete="off"><button id="send">➤</button></div><div class="extras"><button id="voice">🔊 Озвучить ответ</button><button id="listen">🎙️ Голосовой ввод</button></div></section><footer>Демонстрационная версия · ответы формируются локально</footer></main><script src="app.js"></script></body></html>
+
+  <script src="app.js"></script>
+</body>
+</html>
