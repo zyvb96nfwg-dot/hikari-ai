@@ -83,7 +83,6 @@ async function send() {
     waiting.textContent = lastReply;
 
     messages.scrollTop = messages.scrollHeight;
-
     speak(lastReply);
 
   } catch (error) {
@@ -229,13 +228,36 @@ outfitDrawer.addEventListener('click', (event) => {
   }
 });
 
+/* Загрузка картинок с обоими вариантами расширения */
+function loadHikariImage(number) {
+  const base = `images/hikari_outfit_${number}`;
+  const extensions = ['png', 'PNG'];
+  let attempt = 0;
+
+  hikariImage.onerror = () => {
+    attempt++;
+
+    if (attempt < extensions.length) {
+      hikariImage.src = `${base}.${extensions[attempt]}`;
+    } else {
+      console.error('Не удалось загрузить образ Хикари:', base);
+    }
+  };
+
+  hikariImage.src = `${base}.${extensions[attempt]}`;
+}
+
+/* Проверка начального изображения */
+hikariImage.onerror = () => {
+  hikariImage.onerror = null;
+  hikariImage.src = 'images/hikari_outfit_1.PNG';
+};
+
 /* Переключение нарядов */
 document.querySelectorAll('.outfit-option').forEach((button) => {
   button.addEventListener('click', () => {
     const number = button.dataset.outfit;
-
-    hikariImage.src = `images/hikari_outfit_${number}.png`;
-
+    loadHikariImage(number);
     closeDrawer();
   });
 });
