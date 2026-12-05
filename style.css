@@ -257,3 +257,38 @@ footer {
     height: 390px;
   }
 }
+
+/* Ночная комната Хикари */
+.stage {
+  height: min(72vh, 760px);
+  min-height: 480px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 0;
+  border: none;
+
+  background-image: url("images/room-background.png");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+
+/* Хикари поверх фона */
+.stage img {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 100%;
+  width: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  padding: 0 0 8px;
+  filter: drop-shadow(0 8px 14px #0008);
+}
+
+/* Убираем старую подпись поверх персонажа */
+.stage p {
+  display: none;
+}
