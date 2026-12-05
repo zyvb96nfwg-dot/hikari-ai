@@ -267,7 +267,7 @@ footer {
   border-radius: 0;
   border: none;
 
-  background-image: url("images/room-background.png");
+  background-image: url("images/room-background.PNG");
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
