@@ -1,38 +1,259 @@
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 20%,#26365b,#101522 65%);color:#f7f8ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.app{width:min(100%,520px);margin:auto;padding:20px 16px}header{display:flex;align-items:center;gap:12px;padding:8px 4px 16px}header span{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:#a9c8ff;color:#182440;font-size:30px}h1{font-size:22px;margin:0}header p{margin:3px 0;color:#aebbd7}.stage{height:350px;position:relative;display:grid;place-items:center;overflow:hidden;border:1px solid #53658d66;border-radius:28px;background:linear-gradient(160deg,#283b62aa,#111a2dcc)}.stage img{height:90%;max-width:95%;animation:float 3.5s ease-in-out infinite;filter:drop-shadow(0 15px 20px #0008)}.stage p{position:absolute;bottom:5px;background:#111827cc;border-radius:24px;padding:7px 14px;color:#b9f4d0;font-size:12px}@keyframes float{50%{transform:translateY(-9px)}}.chat{margin-top:18px;padding:16px;border:1px solid #53658d66;border-radius:24px;background:#172238dd}.bubble{max-width:90%;padding:13px 15px;border-radius:18px;line-height:1.45}.hikari{background:#2c4168;margin:0 auto 12px 0}.user{background:#526da4;margin:0 0 12px auto}.controls{display:flex;gap:8px;margin-top:12px}input{min-width:0;flex:1;padding:14px;border:1px solid #7183a5;border-radius:14px;background:#0f1728;color:white;font-size:16px}button{border:0;border-radius:14px;padding:12px 15px;background:#a9c8ff;color:#14213d;font-weight:650}.controls button{font-size:20px}.extras{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.extras button{background:#2a3855;color:#e8efff;font-size:12px}footer{text-align:center;color:#8f9db9;font-size:11px;padding:16px 4px}
 
-/* Кнопки переключения нарядов Хикари */
-.stage {
-  height: auto;
-  min-height: 350px;
-  padding: 16px;
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at 50% 15%, #26365b, #101522 70%);
+  color: #f7f8ff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.app {
+  width: min(100%, 520px);
+  margin: auto;
+  padding: 12px 14px 20px;
+}
+
+header {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
   align-items: center;
   gap: 12px;
-  overflow: visible;
+  padding: 6px 4px 12px;
 }
 
-.stage img {
-  height: 280px;
-  max-width: 95%;
-  object-fit: contain;
+header span {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  background: #a9c8ff;
+  color: #182440;
+  font-size: 28px;
 }
 
-.stage p {
-  position: static;
+h1 {
+  font-size: 21px;
   margin: 0;
 }
 
-.outfit-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
+header p {
+  margin: 3px 0 0;
+  color: #aebbd7;
+  font-size: 13px;
 }
 
-.outfit-buttons button {
+/* Область Хикари */
+.stage {
+  height: clamp(390px, 58vh, 590px);
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid #53658d66;
+  border-radius: 26px;
+  background: linear-gradient(160deg, #283b62aa, #111a2dcc);
+}
+
+.stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  padding: 8px 8px 28px;
+  filter: drop-shadow(0 12px 18px #0008);
+  animation: float 3.5s ease-in-out infinite;
+}
+
+.stage p {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  white-space: nowrap;
+  background: #111827dd;
+  border-radius: 24px;
+  padding: 7px 14px;
+  color: #b9f4d0;
   font-size: 12px;
-  padding: 10px 12px;
+}
+
+@keyframes float {
+  50% {
+    translate: 0 -5px;
+  }
+}
+
+/* Чат */
+.chat {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid #53658d66;
+  border-radius: 23px;
+  background: #172238ee;
+}
+
+#messages {
+  max-height: 190px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.bubble {
+  max-width: 90%;
+  padding: 12px 14px;
+  border-radius: 17px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.hikari {
+  background: #2c4168;
+  align-self: flex-start;
+}
+
+.user {
+  background: #526da4;
+  align-self: flex-end;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+input {
+  min-width: 0;
+  flex: 1;
+  padding: 13px;
+  border: 1px solid #7183a5;
+  border-radius: 14px;
+  background: #0f1728;
+  color: white;
+  font-size: 16px;
+}
+
+button {
+  border: 0;
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: #a9c8ff;
+  color: #14213d;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
+.controls button {
+  font-size: 20px;
+}
+
+/* Три главные кнопки */
+.extras {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.extras button {
+  min-height: 43px;
+  background: #2a3855;
+  color: #e8efff;
+  font-size: 13px;
+}
+
+.extras button.active {
+  background: #a9c8ff;
+  color: #14213d;
+}
+
+/* Шторка образов */
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  background: #0009;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s, visibility 0.25s;
+}
+
+.drawer.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.drawer-panel {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 14px 20px 30px;
+  border-radius: 25px 25px 0 0;
+  background: #1b2944;
+  transform: translateY(100%);
+  transition: transform 0.25s;
+}
+
+.drawer.open .drawer-panel {
+  transform: translateY(0);
+}
+
+.drawer-handle {
+  width: 42px;
+  height: 5px;
+  margin: 0 auto 16px;
+  border-radius: 10px;
+  background: #7183a5;
+}
+
+.drawer-panel h2 {
+  text-align: center;
+  font-size: 19px;
+  margin: 0 0 16px;
+}
+
+.outfit-options {
+  display: grid;
+  gap: 10px;
+}
+
+.outfit-option {
+  width: 100%;
+  background: #2c4168;
+  color: #f7f8ff;
+}
+
+.drawer-close {
+  width: 100%;
+  margin-top: 12px;
+  background: #a9c8ff;
+}
+
+footer {
+  text-align: center;
+  color: #8f9db9;
+  font-size: 11px;
+  padding: 14px 4px;
+}
+
+@media (max-height: 720px) {
+  .stage {
+    height: 390px;
+  }
 }
