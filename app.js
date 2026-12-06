@@ -385,6 +385,33 @@ function loadHikariImage(number, emotion = '') {
   hikariImage.src = candidates[attempt];
 }
 
+function chooseHikariEmotion(message, reply) {
+  const text = (message + ' ' + reply).toLowerCase();
+
+  if (/злюсь|раздраж|сердит|бесит|гнев|злой/.test(text)) return '4';
+
+  if (/спать|сонн|устал|устала|засып|доброй ночи|спокойной ночи/.test(text)) return '5';
+
+  if (/удив|неожидан|правда\?|серьёзно\?|серьезно\?|ого|ничего себе/.test(text)) return '1';
+
+  if (/люблю|красивая|красивая|милая|милый|комплимент|обнимаю|скучаю|смущ/.test(text)) return '3';
+
+  if (/ура|рад|рада|счаст|здорово|прекрасно|отлично|спасибо|хорошая новость/.test(text)) return '2';
+
+  return '';
+}
+
+function updateHikariEmotion(message, reply) {
+  if (!hikariImage) return;
+
+  const currentOutfit = Number(hikariImage.dataset.outfit || 1);
+
+  if (currentOutfit !== 1) return;
+
+  const emotion = chooseHikariEmotion(message, reply);
+  loadHikariImage(1, emotion);
+}
+
 
   hikariImage.src = `${base}.${extensions[attempt]}`;
 }
