@@ -429,9 +429,21 @@ if (settingsMenu) {
   });
 }
 
-// Переключение образов через меню настроек
+
+// Переключение образов через стеклянное меню
 const outfitPicker = document.getElementById('outfitPicker');
 const settingsOutfitButton = document.getElementById('settingsOutfit');
+
+function closeOutfitPicker() {
+  if (outfitPicker) {
+    outfitPicker.classList.remove('open');
+    outfitPicker.setAttribute('aria-hidden', 'true');
+  }
+
+  if (settingsBackdrop) {
+    settingsBackdrop.classList.remove('open');
+  }
+}
 
 if (settingsOutfitButton && outfitPicker) {
   settingsOutfitButton.addEventListener('click', (event) => {
@@ -459,24 +471,18 @@ if (outfitPicker) {
   outfitPicker.addEventListener('click', (event) => {
     const option = event.target.closest('.outfit-option');
     if (!option) return;
-    if (typeof loadHikariImage === 'function') {
-  loadHikariImage(Number(option.dataset.outfit));
-}
 
-    outfitPicker.classList.remove('open');
-    outfitPicker.setAttribute('aria-hidden', 'true');
+    const outfitNumber = Number(option.dataset.outfit);
 
-    if (settingsBackdrop) {
-      settingsBackdrop.classList.remove('open');
+    if (outfitNumber >= 1 && outfitNumber <= 3) {
+      loadHikariImage(outfitNumber);
     }
+
+    closeOutfitPicker();
   });
 }
 
 if (settingsBackdrop) {
-  settingsBackdrop.addEventListener('click', () => {
-    if (outfitPicker) {
-      outfitPicker.classList.remove('open');
-      outfitPicker.setAttribute('aria-hidden', 'true');
-    }
-  });
+  settingsBackdrop.addEventListener('click', closeOutfitPicker);
 }
+
