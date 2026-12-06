@@ -21,34 +21,7 @@ const hikariImage = document.getElementById('hikari-image');
 // Постоянный ID этого браузера для отдельной памяти Хикари
 function getHikariUserId() {
   const storageKey = 'hikariUserId';
-async function checkHikariEvents() {
-  try {
-    const now = new Date();
-    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
-    const response = await fetch(WORKER_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'check_events',
-        userId: hikariUserId,
-        today: today
-      })
-    });
-
-    if (!response.ok) return;
-
-    const data = await response.json();
-
-    if (data.reply && data.reply.trim()) {
-      add(data.reply, 'hikari');
-    }
-  } catch (error) {
-    console.error('Hikari event check error:', error);
-  }
-}
-
-checkHikariEvents();
   try {
     let userId = localStorage.getItem(storageKey);
 
@@ -78,6 +51,23 @@ checkHikariEvents();
 
 const hikariUserId = getHikariUserId();
 
+// Местная дата и время пользователя
+function getLocalDateTime() {
+  const now = new Date();
+  const pad = number => String(number).padStart(2, '0');
+
+  const offset = -now.getTimezoneOffset();
+  const sign = offset >= 0 ? '+' : '-';
+  const offsetHours = pad(Math.floor(Math.abs(offset) / 60));
+  const offsetMinutes = pad(Math.abs(offset) % 60);
+
+  return (
+    `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}` +
+    `T${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}` +
+    `${sign}${offsetHours}:${offsetMinutes}`
+  );
+}
+
 function add(text, className) {
   if (!messages) return;
 
@@ -87,6 +77,38 @@ function add(text, className) {
   messages.appendChild(p);
   messages.scrollTop = messages.scrollHeight;
 }
+
+// Проверка планов при открытии сайта
+async function checkHikariEvents() {
+  try {
+    const response = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'check_events',
+        userId: hikariUserId,
+        localDateTime: getLocalDateTime()
+      })
+    });
+
+    if (!response.ok) return;
+
+    const data = await response.json();
+
+    if (data.reply && data.reply.trim()) {
+      add(data.reply, 'hikari');
+
+      if (voiceEnabled) {
+        speakReply(data.reply);
+      }
+    }
+  } catch (error) {
+    console.error('Hikari event check error:', error);
+  }
+}
+
+// Проверяем события после загрузки страницы
+checkHikariEvents();
 
 function stopAudio() {
   if ('speechSynthesis' in window) {
@@ -143,7 +165,8 @@ async function send() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         message: message,
-        userId: hikariUserId
+        userId: hikariUserId,
+        localDateTime: getLocalDateTime()
       })
     });
 
