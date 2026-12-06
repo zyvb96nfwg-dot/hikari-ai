@@ -428,3 +428,52 @@ if (settingsMenu) {
     }
   });
 }
+
+// Переключение образов через меню настроек
+const outfitPicker = document.getElementById('outfitPicker');
+const settingsOutfitButton = document.getElementById('settingsOutfit');
+
+if (settingsOutfitButton && outfitPicker) {
+  settingsOutfitButton.addEventListener('click', (event) => {
+    event.stopPropagation();
+
+    if (settingsMenu) {
+      settingsMenu.classList.remove('open');
+      settingsMenu.setAttribute('aria-hidden', 'true');
+    }
+
+    if (settingsOpen) {
+      settingsOpen.setAttribute('aria-expanded', 'false');
+    }
+
+    outfitPicker.classList.add('open');
+    outfitPicker.setAttribute('aria-hidden', 'false');
+
+    if (settingsBackdrop) {
+      settingsBackdrop.classList.add('open');
+    }
+  });
+}
+
+if (outfitPicker) {
+  outfitPicker.addEventListener('click', (event) => {
+    const option = event.target.closest('.outfit-option');
+    if (!option) return;
+
+    outfitPicker.classList.remove('open');
+    outfitPicker.setAttribute('aria-hidden', 'true');
+
+    if (settingsBackdrop) {
+      settingsBackdrop.classList.remove('open');
+    }
+  });
+}
+
+if (settingsBackdrop) {
+  settingsBackdrop.addEventListener('click', () => {
+    if (outfitPicker) {
+      outfitPicker.classList.remove('open');
+      outfitPicker.setAttribute('aria-hidden', 'true');
+    }
+  });
+}
