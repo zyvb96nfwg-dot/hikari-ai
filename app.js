@@ -349,22 +349,42 @@ if (outfitDrawer) {
   });
 }
 
-function loadHikariImage(number) {
+
+function loadHikariImage(number, emotion = '') {
   if (!hikariImage) return;
 
-  const base = `images/hikari_outfit_${number}`;
-  const extensions = ['png', 'PNG'];
+  number = Number(number);
+  if (![1, 2, 3].includes(number)) return;
+
+  hikariImage.dataset.outfit = String(number);
+
+  const candidates = [];
+
+  // Эмоции доступны пока только для первого образа
+  if (number === 1 && emotion) {
+    candidates.push(`images/hikari_outfit_1_${emotion}.png`);
+    candidates.push(`images/hikari_outfit_1_${emotion}.PNG`);
+  }
+
+  // Обычная картинка выбранного образа
+  candidates.push(`images/hikari_outfit_${number}.png`);
+  candidates.push(`images/hikari_outfit_${number}.PNG`);
+
   let attempt = 0;
 
   hikariImage.onerror = () => {
     attempt++;
 
-    if (attempt < extensions.length) {
-      hikariImage.src = `${base}.${extensions[attempt]}`;
+    if (attempt < candidates.length) {
+      hikariImage.src = candidates[attempt];
     } else {
-      console.error('Не удалось загрузить образ Хикари:', base);
+      console.error('Не удалось загрузить образ Хикари:', candidates);
     }
   };
+
+  hikariImage.src = candidates[attempt];
+}
+
 
   hikariImage.src = `${base}.${extensions[attempt]}`;
 }
