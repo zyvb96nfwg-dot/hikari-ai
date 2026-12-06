@@ -177,7 +177,7 @@ function stopListening() {
   }
 
   if (listenToggle) {
-    listenToggle.textContent = '🎙️ Голосовой разговор: выкл.';
+    listenToggle.textContent = '🎙️';
     listenToggle.classList.remove('active');
     listenToggle.setAttribute('aria-pressed', 'false');
   }
@@ -225,7 +225,7 @@ function startListening() {
       listening = false;
 
       if (listenToggle) {
-        listenToggle.textContent = '🎙️ Голосовой разговор: выкл.';
+        listenToggle.textContent = '🎙️';
         listenToggle.classList.remove('active');
         listenToggle.setAttribute('aria-pressed', 'false');
       }
