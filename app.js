@@ -21,7 +21,33 @@ const hikariImage = document.getElementById('hikari-image');
 // Постоянный ID этого браузера для отдельной памяти Хикари
 function getHikariUserId() {
   const storageKey = 'hikariUserId';
+async function checkHikariEvents() {
+  try {
+    const today = new Date().toLocaleDateString('en-CA');
 
+    const response = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'check_events',
+        userId: hikariUserId,
+        today: today
+      })
+    });
+
+    if (!response.ok) return;
+
+    const data = await response.json();
+
+    if (data.reply && data.reply.trim()) {
+      add(data.reply, 'hikari');
+    }
+  } catch (error) {
+    console.error('Hikari event check error:', error);
+  }
+}
+
+checkHikariEvents();
   try {
     let userId = localStorage.getItem(storageKey);
 
