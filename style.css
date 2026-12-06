@@ -346,3 +346,69 @@ body {
     transition: none;
   }
 }
+
+/* Стеклянное подменю выбора образа */
+
+#outfitPicker {
+  position: absolute;
+  z-index: 23;
+  top: max(74px, calc(env(safe-area-inset-top) + 62px));
+  left: 16px;
+  width: min(290px, calc(100vw - 32px));
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  border: 1px solid rgba(255,255,255,0.28);
+  border-radius: 22px;
+  background: rgba(30,38,58,0.48);
+
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+
+  box-shadow: 0 12px 40px rgba(0,0,0,0.25),
+              inset 0 1px 0 rgba(255,255,255,0.18);
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-10px) scale(0.97);
+  transform-origin: top left;
+
+  transition: opacity 0.25s ease,
+              transform 0.25s ease,
+              visibility 0.25s ease;
+}
+
+#outfitPicker button {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 14px;
+  color: white;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#outfitPicker button:active {
+  background: rgba(255,255,255,0.18);
+}
+
+#outfitPicker.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #outfitPicker {
+    transition: none;
+  }
+}
