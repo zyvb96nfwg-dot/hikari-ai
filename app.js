@@ -160,10 +160,7 @@ if (voiceToggle) {
   voiceToggle.addEventListener('click', () => {
     voiceEnabled = !voiceEnabled;
 
-    voiceToggle.textContent = voiceEnabled
-      ? '🔊 Озвучивать ответы: вкл.'
-      : '🔊 Озвучивать ответы: выкл.';
-
+    voiceToggle.textContent = '🔊';
     voiceToggle.classList.toggle('active', voiceEnabled);
     voiceToggle.setAttribute('aria-pressed', String(voiceEnabled));
 
