@@ -380,3 +380,51 @@ document.querySelectorAll('.outfit-option').forEach((button) => {
     closeDrawer();
   });
 });
+
+// Стеклянное меню настроек
+const settingsOpen = document.getElementById('settingsOpen');
+const settingsMenu = document.getElementById('settingsMenu');
+const settingsBackdrop = document.getElementById('settingsBackdrop');
+
+function openSettings() {
+  if (!settingsMenu || !settingsBackdrop || !settingsOpen) return;
+
+  settingsMenu.classList.add('open');
+  settingsBackdrop.classList.add('open');
+
+  settingsMenu.setAttribute('aria-hidden', 'false');
+  settingsOpen.setAttribute('aria-expanded', 'true');
+}
+
+function closeSettings() {
+  if (!settingsMenu || !settingsBackdrop || !settingsOpen) return;
+
+  settingsMenu.classList.remove('open');
+  settingsBackdrop.classList.remove('open');
+
+  settingsMenu.setAttribute('aria-hidden', 'true');
+  settingsOpen.setAttribute('aria-expanded', 'false');
+}
+
+if (settingsOpen) {
+  settingsOpen.addEventListener('click', () => {
+    if (settingsMenu && settingsMenu.classList.contains('open')) {
+      closeSettings();
+    } else {
+      openSettings();
+    }
+  });
+}
+
+if (settingsBackdrop) {
+  settingsBackdrop.addEventListener('click', closeSettings);
+}
+
+// Закрываем меню после выбора пункта
+if (settingsMenu) {
+  settingsMenu.addEventListener('click', (event) => {
+    if (event.target.closest('button')) {
+      closeSettings();
+    }
+  });
+}
