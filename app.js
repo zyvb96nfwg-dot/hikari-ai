@@ -185,6 +185,7 @@ async function send() {
     }
 
     lastReply = String(reply).trim();
+    updateHikariEmotion(message, lastReply);
     waiting.textContent = lastReply;
 
     if (voiceEnabled) {
