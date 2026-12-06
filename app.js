@@ -142,6 +142,7 @@ function speakReply(text) {
   window.speechSynthesis.speak(utterance);
 }
 
+// Отправка сообщения Хикари
 async function send() {
   if (!input || !messages || !sendButton) return;
 
@@ -185,7 +186,9 @@ async function send() {
     }
 
     lastReply = String(reply).trim();
+
     updateHikariEmotion(message, lastReply);
+
     waiting.textContent = lastReply;
 
     if (voiceEnabled) {
@@ -216,6 +219,7 @@ if (input) {
   });
 }
 
+// Включение и выключение голоса
 if (voiceToggle) {
   voiceToggle.addEventListener('click', () => {
     voiceEnabled = !voiceEnabled;
@@ -232,6 +236,7 @@ if (voiceToggle) {
   });
 }
 
+// Голосовое распознавание
 function stopListening() {
   listening = false;
 
@@ -322,6 +327,7 @@ if (listenToggle) {
   });
 }
 
+// Открытие и закрытие выбора образов
 function openDrawer() {
   if (!outfitDrawer) return;
 
@@ -350,7 +356,7 @@ if (outfitDrawer) {
   });
 }
 
-
+// Загрузка образов и эмоций Хикари
 function loadHikariImage(number, emotion = '') {
   if (!hikariImage) return;
 
@@ -361,13 +367,11 @@ function loadHikariImage(number, emotion = '') {
 
   const candidates = [];
 
-  // Эмоции доступны пока только для первого образа
   if (number === 1 && emotion) {
     candidates.push(`images/hikari_outfit_1_${emotion}.png`);
     candidates.push(`images/hikari_outfit_1_${emotion}.PNG`);
   }
 
-  // Обычная картинка выбранного образа
   candidates.push(`images/hikari_outfit_${number}.png`);
   candidates.push(`images/hikari_outfit_${number}.PNG`);
 
@@ -383,7 +387,10 @@ function loadHikariImage(number, emotion = '') {
     }
   };
 
+  hikariImage.src = candidates[attempt];
+}
 
+// Определение эмоции по сообщению и ответу
 function chooseHikariEmotion(message, reply) {
   const text = (message + ' ' + reply).toLowerCase();
 
@@ -393,7 +400,7 @@ function chooseHikariEmotion(message, reply) {
 
   if (/удив|неожидан|правда\?|серьёзно\?|серьезно\?|ого|ничего себе/.test(text)) return '1';
 
-  if (/люблю|красивая|красивая|милая|милый|комплимент|обнимаю|скучаю|смущ/.test(text)) return '3';
+  if (/люблю|красивая|милая|милый|комплимент|обнимаю|скучаю|смущ/.test(text)) return '3';
 
   if (/ура|рад|рада|счаст|здорово|прекрасно|отлично|спасибо|хорошая новость/.test(text)) return '2';
 
@@ -411,14 +418,12 @@ function updateHikariEmotion(message, reply) {
   loadHikariImage(1, emotion);
 }
 
-
-  hikariImage.src = `${base}.${extensions[attempt]}`;
-}
-
+// Начальный образ
 if (hikariImage) {
   loadHikariImage(1);
 }
 
+// Переключение образов в боковой панели
 document.querySelectorAll('.outfit-option').forEach((button) => {
   button.addEventListener('click', () => {
     const number = button.dataset.outfit;
@@ -475,7 +480,6 @@ if (settingsMenu) {
   });
 }
 
-
 // Переключение образов через стеклянное меню
 const outfitPicker = document.getElementById('outfitPicker');
 const settingsOutfitButton = document.getElementById('settingsOutfit');
@@ -531,4 +535,3 @@ if (outfitPicker) {
 if (settingsBackdrop) {
   settingsBackdrop.addEventListener('click', closeOutfitPicker);
 }
-
