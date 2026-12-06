@@ -18,6 +18,39 @@ const outfitClose = document.getElementById('outfitClose');
 const outfitDrawer = document.getElementById('outfitDrawer');
 const hikariImage = document.getElementById('hikari-image');
 
+// Постоянный ID этого браузера для отдельной памяти Хикари
+function getHikariUserId() {
+  const storageKey = 'hikariUserId';
+
+  try {
+    let userId = localStorage.getItem(storageKey);
+
+    if (!userId) {
+      if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+        userId = crypto.randomUUID();
+      } else {
+        userId = 'hikari-' +
+          Date.now().toString(36) + '-' +
+          Math.random().toString(36).slice(2) +
+          Math.random().toString(36).slice(2);
+      }
+
+      localStorage.setItem(storageKey, userId);
+    }
+
+    return userId;
+  } catch (error) {
+    console.error('Не удалось сохранить ID браузера:', error);
+
+    return 'hikari-' +
+      Date.now().toString(36) + '-' +
+      Math.random().toString(36).slice(2) +
+      Math.random().toString(36).slice(2);
+  }
+}
+
+const hikariUserId = getHikariUserId();
+
 function add(text, className) {
   if (!messages) return;
 
@@ -82,7 +115,8 @@ async function send() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        message: message
+        message: message,
+        userId: hikariUserId
       })
     });
 
