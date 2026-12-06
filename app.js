@@ -139,7 +139,9 @@ if (voiceToggle) {
     voiceToggle.classList.toggle('active', voiceEnabled);
     voiceToggle.setAttribute('aria-pressed', String(voiceEnabled));
 
-    if (!voiceEnabled) {
+    if (voiceEnabled) {
+      speakReply('Озвучивание включено!');
+    } else {
       stopAudio();
     }
   });
