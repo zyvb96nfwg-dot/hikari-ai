@@ -459,6 +459,9 @@ if (outfitPicker) {
   outfitPicker.addEventListener('click', (event) => {
     const option = event.target.closest('.outfit-option');
     if (!option) return;
+    if (typeof loadHikariImage === 'function') {
+  loadHikariImage(Number(option.dataset.outfit));
+}
 
     outfitPicker.classList.remove('open');
     outfitPicker.setAttribute('aria-hidden', 'true');
