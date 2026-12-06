@@ -10,8 +10,6 @@ let busy = false;
 let voiceEnabled = false;
 let listening = false;
 let recognition = null;
-let currentAudio = null;
-let currentAudioUrl = null;
 
 const voiceToggle = document.getElementById('voiceToggle');
 const listenToggle = document.getElementById('listenToggle');
@@ -31,51 +29,35 @@ function add(text, className) {
 }
 
 function stopAudio() {
-  if (currentAudio) {
-    currentAudio.pause();
-    currentAudio = null;
-  }
-
-  if (currentAudioUrl) {
-    URL.revokeObjectURL(currentAudioUrl);
-    currentAudioUrl = null;
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
   }
 }
 
-function makeAudioButton(container, audioBase64) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.textContent = '▶ Слушать Хикари';
+function speakReply(text) {
+  if (!voiceEnabled || !('speechSynthesis' in window)) return;
 
-  button.addEventListener('click', async () => {
-    try {
-      stopAudio();
+  stopAudio();
 
-      const binary = atob(audioBase64);
-      const bytes = new Uint8Array(binary.length);
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'ru-RU';
+  utterance.rate = 0.95;
+  utterance.pitch = 1;
 
-      for (let i = 0; i < binary.length; i++) {
-        bytes[i] = binary.charCodeAt(i);
-      }
+  const voices = window.speechSynthesis.getVoices();
 
-      const blob = new Blob([bytes], { type: 'audio/mpeg' });
-      currentAudioUrl = URL.createObjectURL(blob);
-      currentAudio = new Audio(currentAudioUrl);
+  const siriVoice = voices.find(voice =>
+    voice.name.toLowerCase().includes('siri') &&
+    voice.lang.toLowerCase().startsWith('ru')
+  );
 
-      button.textContent = '⏳ Загружаю голос…';
-      await currentAudio.play();
-      button.textContent = '▶ Повторить голос';
+  const russianVoice = voices.find(voice =>
+    voice.lang.toLowerCase().startsWith('ru')
+  );
 
-      currentAudio.onended = () => {
-        button.textContent = '▶ Слушать ещё раз';
-      };
-    } catch (error) {
-      button.textContent = 'Не удалось воспроизвести. Нажми ещё раз.';
-      console.error('Hikari audio error:', error);
-    }
-  });
+  utterance.voice = siriVoice || russianVoice || null;
 
-  container.appendChild(button);
+  window.speechSynthesis.speak(utterance);
 }
 
 async function send() {
@@ -100,8 +82,7 @@ async function send() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        message: message,
-        voice: voiceEnabled
+        message: message
       })
     });
 
@@ -122,14 +103,8 @@ async function send() {
     lastReply = String(reply).trim();
     waiting.textContent = lastReply;
 
-    if (voiceEnabled && data.audio) {
-      makeAudioButton(waiting, data.audio);
-    } else if (voiceEnabled) {
-      const note = document.createElement('span');
-      note.textContent =
-        ' Ошибка ElevenLabs: ' +
-        (data.audioError || 'Причина пока не определена');
-      waiting.appendChild(note);
+    if (voiceEnabled) {
+      speakReply(lastReply);
     }
 
     messages.scrollTop = messages.scrollHeight;
@@ -164,7 +139,9 @@ if (voiceToggle) {
     voiceToggle.classList.toggle('active', voiceEnabled);
     voiceToggle.setAttribute('aria-pressed', String(voiceEnabled));
 
-    if (!voiceEnabled) stopAudio();
+    if (!voiceEnabled) {
+      stopAudio();
+    }
   });
 }
 
