@@ -12,6 +12,36 @@
 <body>
   <main class="app">
     <section class="stage">
+
+      <img
+        id="hikari-image"
+        src="images/hikari_outfit_1.PNG"
+        alt="Хикари"
+      >
+
+      <button
+        id="settingsOpen"
+        class="settings-button"
+        aria-label="Настройки"
+        aria-expanded="false"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <div id="settingsBackdrop" class="settings-backdrop"></div>
+
+      <nav
+        id="settingsMenu"
+        class="settings-menu"
+        aria-hidden="true"
+      >
+        <button id="settings3D" type="button">Анимированный образ</button>
+        <button id="settingsOutfit" type="button">Сменить образ</button>
+        <button id="settingsMemory" type="button">Стереть память</button>
+      </nav>
+
       <div class="chat">
         <div id="messages" aria-live="polite">
           <p class="bubble hikari">
@@ -25,12 +55,9 @@
             placeholder="Напиши Хикари..."
             autocomplete="off"
           >
-
           <button id="send" aria-label="Отправить">➤</button>
-
           <button id="voiceToggle" aria-label="Озвучивание ответов"
             aria-pressed="false">🔊</button>
-
           <button id="listenToggle" aria-label="Голосовой ввод"
             aria-pressed="false">🎙️</button>
         </div>
