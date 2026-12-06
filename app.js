@@ -383,8 +383,6 @@ function loadHikariImage(number, emotion = '') {
     }
   };
 
-  hikariImage.src = candidates[attempt];
-}
 
 function chooseHikariEmotion(message, reply) {
   const text = (message + ' ' + reply).toLowerCase();
