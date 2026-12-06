@@ -1,290 +1,221 @@
 
+/* HIKARI AI — полноэкранный интерфейс */
+
 * {
   box-sizing: border-box;
 }
 
+html,
 body {
+  width: 100%;
+  height: 100%;
   margin: 0;
-  min-height: 100vh;
-  background: radial-gradient(circle at 50% 15%, #26365b, #101522 70%);
-  color: #f7f8ff;
+  padding: 0;
+}
+
+body {
+  overflow: hidden;
+  background: #101522;
+  color: white;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-.app {
-  width: min(100%, 520px);
-  margin: auto;
-  padding: 12px 14px 20px;
-}
-
-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 6px 4px 12px;
-}
-
-header span {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 15px;
-  background: #a9c8ff;
-  color: #182440;
-  font-size: 28px;
-}
-
-h1 {
-  font-size: 21px;
-  margin: 0;
-}
-
-header p {
-  margin: 3px 0 0;
-  color: #aebbd7;
-  font-size: 13px;
-}
-
-/* Область Хикари */
+.app,
 .stage {
-  height: clamp(390px, 58vh, 590px);
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-  border: 1px solid #53658d66;
-  border-radius: 26px;
-  background: linear-gradient(160deg, #283b62aa, #111a2dcc);
-}
-
-.stage img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center bottom;
-  padding: 8px 8px 28px;
-  filter: drop-shadow(0 12px 18px #0008);
-  animation: float 3.5s ease-in-out infinite;
-}
-
-.stage p {
-  position: absolute;
-  bottom: 8px;
-  left: 50%;
-  transform: translateX(-50%);
-  margin: 0;
-  white-space: nowrap;
-  background: #111827dd;
-  border-radius: 24px;
-  padding: 7px 14px;
-  color: #b9f4d0;
-  font-size: 12px;
-}
-
-@keyframes float {
-  50% {
-    translate: 0 -5px;
-  }
-}
-
-/* Чат */
-.chat {
-  margin-top: 14px;
-  padding: 14px;
-  border: 1px solid #53658d66;
-  border-radius: 23px;
-  background: #172238ee;
-}
-
-#messages {
-  max-height: 190px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.bubble {
-  max-width: 90%;
-  padding: 12px 14px;
-  border-radius: 17px;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-  margin: 0;
-}
-
-.hikari {
-  background: #2c4168;
-  align-self: flex-start;
-}
-
-.user {
-  background: #526da4;
-  align-self: flex-end;
-}
-
-.controls {
-  display: flex;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-input {
-  min-width: 0;
-  flex: 1;
-  padding: 13px;
-  border: 1px solid #7183a5;
-  border-radius: 14px;
-  background: #0f1728;
-  color: white;
-  font-size: 16px;
-}
-
-button {
-  border: 0;
-  border-radius: 14px;
-  padding: 12px 14px;
-  background: #a9c8ff;
-  color: #14213d;
-  font-weight: 650;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: 0.5;
-}
-
-.controls button {
-  font-size: 20px;
-}
-
-/* Три главные кнопки */
-.extras {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.extras button {
-  min-height: 43px;
-  background: #2a3855;
-  color: #e8efff;
-  font-size: 13px;
-}
-
-.extras button.active {
-  background: #a9c8ff;
-  color: #14213d;
-}
-
-/* Шторка образов */
-.drawer {
   position: fixed;
   inset: 0;
-  z-index: 10;
-  display: flex;
-  align-items: flex-end;
-  background: #0009;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.25s, visibility 0.25s;
-}
-
-.drawer.open {
-  opacity: 1;
-  visibility: visible;
-}
-
-.drawer-panel {
   width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
-  padding: 14px 20px 30px;
-  border-radius: 25px 25px 0 0;
-  background: #1b2944;
-  transform: translateY(100%);
-  transition: transform 0.25s;
+  height: 100%;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
 }
 
-.drawer.open .drawer-panel {
-  transform: translateY(0);
-}
-
-.drawer-handle {
-  width: 42px;
-  height: 5px;
-  margin: 0 auto 16px;
-  border-radius: 10px;
-  background: #7183a5;
-}
-
-.drawer-panel h2 {
-  text-align: center;
-  font-size: 19px;
-  margin: 0 0 16px;
-}
-
-.outfit-options {
-  display: grid;
-  gap: 10px;
-}
-
-.outfit-option {
-  width: 100%;
-  background: #2c4168;
-  color: #f7f8ff;
-}
-
-.drawer-close {
-  width: 100%;
-  margin-top: 12px;
-  background: #a9c8ff;
-}
-
-footer {
-  text-align: center;
-  color: #8f9db9;
-  font-size: 11px;
-  padding: 14px 4px;
-}
-
-@media (max-height: 720px) {
-  .stage {
-    height: 390px;
-  }
-}
-
-/* Ночная комната Хикари */
 .stage {
-  height: min(72vh, 760px);
-  min-height: 480px;
-  position: relative;
   overflow: hidden;
-  border-radius: 0;
-  border: none;
-
   background-image: url("images/room-background.PNG");
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
 }
 
+/* Хикари на фоне комнаты */
 
-/* Хикари поверх фона */
-.stage img {
+#hikari-image {
   position: absolute;
-  bottom: 0;
+  z-index: 1;
   left: 50%;
+  bottom: 0;
   transform: translateX(-50%);
-  height: 80%;
-  width: 80%;
-  max-width: 80%;
+  width: 100%;
+  height: 94%;
   object-fit: contain;
   object-position: center bottom;
-  padding: 0 0 8px;
-  filter: drop-shadow(0 8px 14px #0008);
+  pointer-events: none;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.22));
+}
+
+/* Нижняя стеклянная панель */
+
+.chat {
+  position: absolute;
+  z-index: 5;
+  left: 12px;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: auto;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 12px;
+
+  background: rgba(18, 24, 42, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 28px;
+
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* Область сообщений */
+
+#messages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 23vh;
+  overflow-y: auto;
+  margin-bottom: 10px;
+  scrollbar-width: none;
+}
+
+#messages::-webkit-scrollbar {
+  display: none;
+}
+
+.bubble {
+  width: fit-content;
+  max-width: 88%;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.bubble.hikari {
+  align-self: flex-start;
+  color: white;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.17);
+}
+
+.bubble.user {
+  align-self: flex-end;
+  color: white;
+  background: rgba(125, 145, 255, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Поле ввода и круглые кнопки */
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+}
+
+#message {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 14px;
+
+  color: white;
+  font-size: 16px;
+  outline: none;
+
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 24px;
+
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+#message::placeholder {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.controls button {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: white;
+  font-size: 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+
+  background: rgba(255, 255, 255, 0.17);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#send {
+  background: rgba(130, 150, 255, 0.48);
+}
+
+.controls button:active {
+  transform: scale(0.94);
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.controls button.active,
+.controls button[aria-pressed="true"] {
+  background: rgba(140, 160, 255, 0.48);
+  border-color: rgba(220, 230, 255, 0.65);
+  box-shadow:
+    0 0 14px rgba(150, 170, 255, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* Небольшие экраны */
+
+@media (max-width: 380px) {
+  .chat {
+    left: 8px;
+    right: 8px;
+    padding: 9px;
+    border-radius: 24px;
+  }
+
+  .controls {
+    gap: 5px;
+  }
+
+  .controls button {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  #message {
+    height: 42px;
+    padding: 0 11px;
+  }
 }
