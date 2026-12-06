@@ -237,7 +237,7 @@ function startListening() {
     listening = true;
 
     if (listenToggle) {
-      listenToggle.textContent = '🎙️ Завершить голосовой разговор';
+      listenToggle.textContent = '🎙️';
       listenToggle.classList.add('active');
       listenToggle.setAttribute('aria-pressed', 'true');
     }
