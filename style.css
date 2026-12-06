@@ -219,3 +219,19 @@ body {
     padding: 0 11px;
   }
 }
+/* Только значки на кнопках озвучки и микрофона */
+
+#voiceToggle,
+#listenToggle {
+  font-size: 0;
+}
+
+#voiceToggle::before {
+  content: "🔊";
+  font-size: 18px;
+}
+
+#listenToggle::before {
+  content: "🎙️";
+  font-size: 18px;
+}
