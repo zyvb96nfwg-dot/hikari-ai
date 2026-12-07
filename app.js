@@ -123,13 +123,79 @@ async function loadTokenStats() {
 }
 
 
-// Добавление сообщения
+// Добавление сообщения с поддержкой блоков кода
 function add(text, className = 'hikari') {
   if (!messages) return;
 
-  const p = document.createElement('p');
+  const p = document.createElement('div');
   p.className = 'bubble ' + className;
-  p.textContent = String(text);
+
+  const content = String(text);
+  const codeRegex = /```([\w+#.-]*)\s*\n?([\s\S]*?)```/g;
+
+  let lastIndex = 0;
+  let match;
+
+  while ((match = codeRegex.exec(content)) !== null) {
+    if (match.index > lastIndex) {
+      const paragraph = document.createElement('div');
+      paragraph.textContent = content.slice(lastIndex, match.index);
+      p.appendChild(paragraph);
+    }
+
+    const language = match[1] || 'Код';
+    const code = match[2].replace(/\n$/, '');
+
+    const block = document.createElement('div');
+    block.className = 'code-block';
+
+    const header = document.createElement('div');
+    header.className = 'code-header';
+
+    const label = document.createElement('span');
+    label.textContent = language;
+
+    const copyButton = document.createElement('button');
+    copyButton.className = 'code-copy';
+    copyButton.type = 'button';
+    copyButton.textContent = '▢';
+
+    copyButton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code);
+        copyButton.textContent = '✓';
+        setTimeout(() => {
+          copyButton.textContent = '▢';
+        }, 1500);
+      } catch (error) {
+        const area = document.createElement('textarea');
+        area.value = code;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+        copyButton.textContent = '✓';
+      }
+    });
+
+    header.append(label, copyButton);
+
+    const pre = document.createElement('pre');
+    const codeElement = document.createElement('code');
+    codeElement.textContent = code;
+
+    pre.appendChild(codeElement);
+    block.append(header, pre);
+    p.appendChild(block);
+
+    lastIndex = codeRegex.lastIndex;
+  }
+
+  if (lastIndex < content.length || lastIndex === 0) {
+    const paragraph = document.createElement('div');
+    paragraph.textContent = content.slice(lastIndex);
+    p.appendChild(paragraph);
+  }
 
   messages.appendChild(p);
   messages.scrollTop = messages.scrollHeight;
