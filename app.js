@@ -592,6 +592,8 @@ function closeProfile() {
 
 // Открытие профиля
 function openProfile() {
+  loadTokenStats();
+  
   closeSettings();
   closeOutfitPicker();
   closeMemoryConfirm();
