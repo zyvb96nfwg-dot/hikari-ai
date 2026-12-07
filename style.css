@@ -719,3 +719,23 @@ body.profile-open #profileBackdrop {
 .chat.collapsed .chat-resize-handle {
   display: none;
 }
+
+.outfit-indicators {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+}
+
+.outfit-indicators i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.outfit-indicators i.active {
+  background: currentColor;
+}
