@@ -614,3 +614,25 @@ if (memoryDeleteYes) {
     }
   });
 }
+// Управление профилем
+const profileOpen = document.getElementById('profileOpen');
+const profileClose = document.getElementById('profileClose');
+const profileBackdrop = document.getElementById('profileBackdrop');
+
+if (profileOpen) {
+  profileOpen.addEventListener('click', () => {
+    document.body.classList.add('profile-open');
+  });
+}
+
+function closeProfile() {
+  document.body.classList.remove('profile-open');
+}
+
+if (profileClose) {
+  profileClose.addEventListener('click', closeProfile);
+}
+
+if (profileBackdrop) {
+  profileBackdrop.addEventListener('click', closeProfile);
+}
