@@ -535,3 +535,82 @@ if (outfitPicker) {
 if (settingsBackdrop) {
   settingsBackdrop.addEventListener('click', closeOutfitPicker);
 }
+
+// Подтверждение и удаление памяти Хикари
+const settingsMemoryButton = document.getElementById('settingsMemory');
+const memoryConfirm = document.getElementById('memoryConfirm');
+const memoryDeleteYes = document.getElementById('memoryDeleteYes');
+const memoryDeleteNo = document.getElementById('memoryDeleteNo');
+
+function openMemoryConfirm() {
+  if (!memoryConfirm) return;
+
+  closeSettings();
+  memoryConfirm.classList.add('open');
+  memoryConfirm.setAttribute('aria-hidden', 'false');
+}
+
+function closeMemoryConfirm() {
+  if (!memoryConfirm) return;
+
+  memoryConfirm.classList.remove('open');
+  memoryConfirm.setAttribute('aria-hidden', 'true');
+}
+
+if (settingsMemoryButton) {
+  settingsMemoryButton.addEventListener('click', (event) => {
+    event.stopPropagation();
+    openMemoryConfirm();
+  });
+}
+
+if (memoryDeleteNo) {
+  memoryDeleteNo.addEventListener('click', closeMemoryConfirm);
+}
+
+if (memoryConfirm) {
+  memoryConfirm.addEventListener('click', (event) => {
+    if (event.target === memoryConfirm) {
+      closeMemoryConfirm();
+    }
+  });
+}
+
+if (memoryDeleteYes) {
+  memoryDeleteYes.addEventListener('click', async () => {
+    if (memoryDeleteYes.disabled) return;
+
+    memoryDeleteYes.disabled = true;
+    const originalText = memoryDeleteYes.textContent;
+    memoryDeleteYes.textContent = 'Удаляю…';
+
+    try {
+      const response = await fetch(WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: 'очисти память',
+          userId: hikariUserId,
+          localDateTime: getLocalDateTime()
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || data.message || 'Ошибка удаления');
+      }
+
+      closeMemoryConfirm();
+      add(data.reply || 'Память Хикари успешно очищена 💙', 'hikari');
+
+    } catch (error) {
+      console.error('Hikari memory clear error:', error);
+      add('Не удалось удалить память. Попробуй ещё раз.', 'hikari');
+
+    } finally {
+      memoryDeleteYes.disabled = false;
+      memoryDeleteYes.textContent = originalText;
+    }
+  });
+}
