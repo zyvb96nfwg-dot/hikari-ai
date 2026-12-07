@@ -397,7 +397,9 @@ async function send() {
   waiting.textContent = 'Хикари думает… 💭';
 
   messages.appendChild(waiting);
+  requestAnimationFrame(() => {
   messages.scrollTop = messages.scrollHeight;
+});
 
   try {
     const response = await fetch(WORKER_URL, {
