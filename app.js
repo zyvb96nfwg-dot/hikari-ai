@@ -794,8 +794,14 @@ if (outfitPicker) {
     const number = Number(option.dataset.outfit);
 
     if (number >= 1 && number <= 3) {
-      loadHikariImage(number);
-    }
+  try {
+    localStorage.setItem(outfitStorageKey, String(number));
+  } catch (error) {
+    console.warn('Не удалось сохранить выбранный образ:', error);
+  }
+
+  loadHikariImage(number);
+}
 
     closeOutfitPicker();
   });
