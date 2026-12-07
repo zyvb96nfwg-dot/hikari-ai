@@ -202,6 +202,22 @@ body {
   color: #c5c5d5;
 }
 
+.code-keyword {
+  color: #d78aff;
+}
+
+.code-string {
+  color: #a8d58d;
+}
+
+.code-comment {
+  color: #858b9b;
+  font-style: italic;
+}
+
+.code-number {
+  color: #f0b879;
+}
 
 /* Поле ввода и круглые кнопки */
 
