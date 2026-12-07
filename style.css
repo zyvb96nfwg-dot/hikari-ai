@@ -83,6 +83,29 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
+.chat {
+  transition: all 0.3s ease;
+}
+
+.chat.collapsed {
+  left: auto;
+  right: 16px;
+  width: auto;
+  padding: 12px 22px;
+  cursor: pointer;
+}
+
+.chat.collapsed #messages,
+.chat.collapsed .controls {
+  display: none;
+}
+
+.chat.collapsed::after {
+  content: "Открыть чат 💬";
+  font-size: 14px;
+  color: white;
+}
+
 /* Область сообщений */
 
 #messages {
