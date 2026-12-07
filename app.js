@@ -399,7 +399,9 @@ async function send() {
   waiting.textContent = 'Хикари думает… 💭';
 
   messages.appendChild(waiting);
-  requestAnimationFrame(() => {
+
+requestAnimationFrame(() => {
+  fitChatToLastMessage();
   messages.scrollTop = messages.scrollHeight;
 });
 
@@ -434,12 +436,15 @@ async function send() {
     updateAffinity(message, lastReply);
 
     waiting.remove();
-    add(lastReply, 'hikari');
+add(lastReply, 'hikari');
 
-    if (voiceEnabled) speakReply(lastReply);
+requestAnimationFrame(() => {
+  fitChatToLastMessage();
+});
 
-    messages.scrollTop = messages.scrollHeight;
+if (voiceEnabled) speakReply(lastReply);
 
+messages.scrollTop = messages.scrollHeight;
   } catch (error) {
     waiting.textContent =
       'Ой, не получилось связаться с моим ИИ 😿 Попробуй ещё раз чуть позже.';
@@ -1030,6 +1035,7 @@ const resizeHandle = document.querySelector('.chat-resize-handle');
 // Подгонка высоты под последнее сообщение
 function fitChatToLastMessage() {
   if (!chatPanel || !messages) return;
+  if (chatPanel.classList.contains('collapsed')) return;
 
   const lastMessage = messages.lastElementChild;
   const controls = chatPanel.querySelector('.controls');
@@ -1096,6 +1102,14 @@ if (chatPanel) {
     }
   });
 }
+
+window.addEventListener('resize', () => {
+  if (chatPanel && !chatPanel.classList.contains('collapsed')) {
+    requestAnimationFrame(() => {
+      fitChatToLastMessage();
+    });
+  }
+});
 
 // Ручное изменение высоты чата
 if (chatPanel && resizeHandle) {
