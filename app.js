@@ -427,7 +427,7 @@ async function send() {
     lastReply = String(reply).trim();
 
     updateHikariEmotion(message, lastReply);
-    updateAffinity(message);
+    updateAffinity(message, lastReply);
 
     waiting.remove();
     add(lastReply, 'hikari');
