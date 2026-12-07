@@ -647,9 +647,21 @@ function updateHikariEmotion(message, reply) {
   loadHikariImage(1, chooseHikariEmotion(message, reply));
 }
 
-// Начальный образ
+// Восстановление последнего выбранного образа
+let savedOutfit = 1;
+
+try {
+  const storedOutfit = Number(localStorage.getItem(outfitStorageKey));
+
+  if ([1, 2, 3].includes(storedOutfit)) {
+    savedOutfit = storedOutfit;
+  }
+} catch (error) {
+  console.warn('Не удалось загрузить выбранный образ:', error);
+}
+
 if (hikariImage) {
-  loadHikariImage(1);
+  loadHikariImage(savedOutfit);
 }
 
 // Элементы меню
