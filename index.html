@@ -225,10 +225,24 @@
           hidden
         >
 
-        <div class="profile-card">
-          <strong>Остаток токенов</strong>
-          <p>Учёт токенов ещё не подключён</p>
-        </div>
+        
+<div class="profile-card">
+  <strong>Токены сегодня</strong>
+
+  <p>
+    <strong id="profileTokensUsed">0</strong>
+    / <span id="profileTokensLimit">200к</span>
+  </p>
+
+  <div class="affinity-track">
+    <div id="profileTokensFill"></div>
+  </div>
+
+  <p id="profileTokensRemaining">
+    Осталось 200 000 токенов
+  </p>
+</div>
+
 
         <div class="profile-card">
           <strong>Симпатия Хикари</strong>
