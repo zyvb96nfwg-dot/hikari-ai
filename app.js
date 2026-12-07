@@ -878,3 +878,17 @@ document.addEventListener('keydown', event => {
     stopListening();
   }
 });
+// Автоматическая смена фона дня и ночи
+function updateRoomBackground() {
+  const stage = document.querySelector('.stage');
+  if (!stage) return;
+
+  const hour = new Date().getHours();
+  const isDay = hour >= 8 && hour < 20;
+
+  stage.classList.toggle('day', isDay);
+}
+
+// Проверяем время при запуске и каждую минуту
+updateRoomBackground();
+setInterval(updateRoomBackground, 60000);
