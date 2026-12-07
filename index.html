@@ -120,6 +120,8 @@
         <span></span>
       </button>
 
+      <button id="profileOpen" type="button" aria-label="Профиль пользователя">◎</button>
+
       <div id="settingsBackdrop" class="settings-backdrop"></div>
 
       <nav id="settingsMenu" class="settings-menu" aria-hidden="true">
@@ -166,6 +168,36 @@
           </div>
         </div>
       </div>
+
+      <div id="profileBackdrop"></div>
+
+<aside id="profileDrawer">
+  <div class="profile-head">
+    <h2>Мой профиль</h2>
+    <button id="profileClose" type="button">×</button>
+  </div>
+
+  <label class="profile-avatar" for="profileAvatarInput">
+    <img id="profileAvatarImage" hidden alt="Аватар">
+    <span id="profileCamera">▧</span>
+  </label>
+
+  <input id="profileAvatarInput" type="file" accept="image/*" hidden>
+
+  <div class="profile-card">
+    **Остаток токенов**
+    <p>Учёт токенов ещё не подключён</p>
+  </div>
+
+  <div class="profile-card">
+    **Симпатия Хикари**
+    <strong id="profileAffinityValue">10%</strong>
+    <div class="affinity-track">
+      <div id="profileAffinityFill"></div>
+    </div>
+    <p>Шкала близости и вовлечённости</p>
+  </div>
+</aside>
 
       <div class="chat">
         <div id="messages" aria-live="polite">
