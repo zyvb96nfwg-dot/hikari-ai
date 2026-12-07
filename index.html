@@ -6,15 +6,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111827">
   <title>Hikari AI</title>
+
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
+
   <style>
-    /* Красная надпись в меню */
     #settingsMenu #settingsMemory {
       color: #ff8b9b;
     }
 
-    /* Затемнение и размытие фона */
+    /* Окно подтверждения удаления памяти */
     #memoryConfirm {
       position: fixed;
       z-index: 1000;
@@ -39,7 +40,6 @@
       pointer-events: auto;
     }
 
-    /* Стеклянное окно */
     .memory-confirm-box {
       width: 100%;
       max-width: 340px;
@@ -99,19 +99,23 @@
     }
   </style>
 </head>
+
 <body>
   <main class="app">
     <section class="stage">
 
+      <!-- Изображение Хикари -->
       <img
         id="hikari-image"
         src="images/hikari_outfit_1.PNG"
         alt="Хикари"
       >
 
+      <!-- Кнопка настроек -->
       <button
         id="settingsOpen"
         class="settings-button"
+        type="button"
         aria-label="Настройки"
         aria-expanded="false"
       >
@@ -120,29 +124,52 @@
         <span></span>
       </button>
 
-      <button id="profileOpen" type="button" aria-label="Профиль пользователя">◎</button>
+      <!-- Кнопка профиля -->
+      <button
+        id="profileOpen"
+        type="button"
+        aria-label="Профиль пользователя"
+        aria-expanded="false"
+      >◎</button>
 
+      <!-- Затемнение для меню настроек -->
       <div id="settingsBackdrop" class="settings-backdrop"></div>
 
+      <!-- Меню настроек -->
       <nav id="settingsMenu" class="settings-menu" aria-hidden="true">
-        <button id="settings3D" type="button">Анимированный образ</button>
-        <button id="settingsOutfit" type="button">Сменить образ</button>
-        <button id="settingsMemory" type="button">Стереть память</button>
+        <button id="settings3D" type="button">
+          Анимированный образ
+        </button>
+
+        <button id="settingsOutfit" type="button">
+          Сменить образ
+        </button>
+
+        <button id="settingsMemory" type="button">
+          Стереть память
+        </button>
       </nav>
 
-      <nav id="outfitPicker" class="settings-menu outfit-picker" aria-hidden="true">
+      <!-- Выбор образа -->
+      <nav
+        id="outfitPicker"
+        class="settings-menu outfit-picker"
+        aria-hidden="true"
+      >
         <button class="outfit-option" data-outfit="1" type="button">
           Первый образ
         </button>
+
         <button class="outfit-option" data-outfit="2" type="button">
           Второй образ
         </button>
+
         <button class="outfit-option" data-outfit="3" type="button">
           Третий образ
         </button>
       </nav>
 
-      <!-- Окно подтверждения удаления памяти -->
+      <!-- Подтверждение удаления памяти -->
       <div id="memoryConfirm" aria-hidden="true">
         <div
           class="memory-confirm-box"
@@ -150,7 +177,9 @@
           aria-modal="true"
           aria-labelledby="memoryConfirmTitle"
         >
-          <h2 id="memoryConfirmTitle">Удалить всю память?</h2>
+          <h2 id="memoryConfirmTitle">
+            Удалить всю память?
+          </h2>
 
           <p>
             Все сохранённые воспоминания и планы Хикари будут удалены.
@@ -169,58 +198,52 @@
         </div>
       </div>
 
+      <!-- Затемнение профиля -->
       <div id="profileBackdrop"></div>
 
-<aside id="profileDrawer">
-  <div class="profile-head">
-    <h2>Мой профиль</h2>
-    <button id="profileClose" type="button">×</button>
-  </div>
+      <!-- Единственная панель профиля -->
+      <aside id="profileDrawer" aria-hidden="true">
+        <div class="profile-head">
+          <h2>Мой профиль</h2>
 
-  <label class="profile-avatar" for="profileAvatarInput">
-    <img id="profileAvatarImage" hidden alt="Аватар">
-    <span id="profileCamera">▧</span>
-  </label>
+          <button
+            id="profileClose"
+            type="button"
+            aria-label="Закрыть профиль"
+          >×</button>
+        </div>
 
-  <input id="profileAvatarInput" type="file" accept="image/*" hidden>
+        <label class="profile-avatar" for="profileAvatarInput">
+          <img id="profileAvatarImage" hidden alt="Аватар">
+          <span id="profileCamera">📷</span>
+        </label>
 
- 
-<div id="profileBackdrop"></div>
+        <input
+          id="profileAvatarInput"
+          type="file"
+          accept="image/*"
+          hidden
+        >
 
-<aside id="profileDrawer" aria-hidden="true">
-  <div class="profile-head">
-    <h2>Мой профиль</h2>
-    <button id="profileClose" type="button" aria-label="Закрыть">×</button>
-  </div>
+        <div class="profile-card">
+          <strong>Остаток токенов</strong>
+          <p>Учёт токенов ещё не подключён</p>
+        </div>
 
-  <label class="profile-avatar" for="profileAvatarInput">
-    <img id="profileAvatarImage" hidden alt="Аватар">
-    <span id="profileCamera">📷</span>
-  </label>
+        <div class="profile-card">
+          <strong>Симпатия Хикари</strong>
 
-  <input
-    id="profileAvatarInput"
-    type="file"
-    accept="image/*"
-    hidden
-  >
+          <strong id="profileAffinityValue">10%</strong>
 
-  <div class="profile-card">
-    <strong>Остаток токенов</strong>
-    <p>Учёт токенов ещё не подключён</p>
-  </div>
+          <div class="affinity-track">
+            <div id="profileAffinityFill"></div>
+          </div>
 
-  <div class="profile-card">
-    <strong>Симпатия Хикари</strong>
-    <strong id="profileAffinityValue">10%</strong>
-    <div class="affinity-track">
-      <div id="profileAffinityFill"></div>
-    </div>
-    <p>Шкала близости и вовлечённости</p>
-  </div>
-</aside>
+          <p>Шкала близости и вовлечённости</p>
+        </div>
+      </aside>
 
-
+      <!-- Чат -->
       <div class="chat">
         <div id="messages" aria-live="polite">
           <p class="bubble hikari">
@@ -228,19 +251,35 @@
           </p>
         </div>
 
+        <!-- Поле ввода и кнопки -->
         <div class="controls">
           <input
             id="message"
+            type="text"
             placeholder="Напиши Хикари..."
             autocomplete="off"
           >
-          <button id="send" aria-label="Отправить">➤</button>
-          <button id="voiceToggle" aria-label="Озвучивание ответов"
-            aria-pressed="false">🔊</button>
-          <button id="listenToggle" aria-label="Голосовой ввод"
-            aria-pressed="false">🎙️</button>
+
+          <button id="send" type="button" aria-label="Отправить">
+            ➤
+          </button>
+
+          <button
+            id="voiceToggle"
+            type="button"
+            aria-label="Озвучивание ответов"
+            aria-pressed="false"
+          >🔊</button>
+
+          <button
+            id="listenToggle"
+            type="button"
+            aria-label="Голосовой ввод"
+            aria-pressed="false"
+          >🎙️</button>
         </div>
       </div>
+
     </section>
   </main>
 
