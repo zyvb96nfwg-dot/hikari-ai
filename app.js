@@ -572,6 +572,16 @@ if (listenToggle) {
   });
 }
 
+// Сохранение выбранного образа
+const outfitStorageKey = 'hikariOutfit_' + hikariUserId;
+
+function renderOutfitIndicators(number) {
+  document.querySelectorAll('[data-indicator]').forEach(dot => {
+    const active = Number(dot.dataset.indicator) === Number(number);
+    dot.classList.toggle('active', active);
+  });
+}
+
 // Загрузка образов Хикари
 function loadHikariImage(number, emotion = '') {
   if (!hikariImage) return;
@@ -581,6 +591,7 @@ function loadHikariImage(number, emotion = '') {
   if (![1, 2, 3].includes(number)) return;
 
   hikariImage.dataset.outfit = String(number);
+  renderOutfitIndicators(number);
 
   const candidates = [];
 
