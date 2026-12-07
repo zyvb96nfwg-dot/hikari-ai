@@ -725,15 +725,17 @@ body.profile-open #profileBackdrop {
   align-items: center;
   gap: 6px;
   margin-left: 10px;
+  vertical-align: middle;
 }
 
 .outfit-indicators i {
   display: inline-block;
-  width: 8px;
-  height: 8px;
-  border: 1.5px solid currentColor;
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
   border-radius: 50%;
   background: transparent;
+  flex-shrink: 0;
 }
 
 .outfit-indicators i.active {
