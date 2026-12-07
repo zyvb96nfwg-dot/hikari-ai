@@ -310,11 +310,11 @@ function loadAffinity() {
       ) {
         affinity.score = Math.max(0, Math.min(100, parsed.score));
 
-        const inactiveHours = Math.floor(
-          (Date.now() - parsed.lastActiveAt) / 3600000
-        );
+        const inactiveDays = Math.floor(
+  (Date.now() - parsed.lastActiveAt) / 86400000
+);
 
-        affinity.score = Math.max(0, affinity.score - inactiveHours);
+affinity.score = Math.max(0, affinity.score - inactiveDays);
       }
     }
   } catch (error) {
@@ -346,21 +346,30 @@ function renderAffinity() {
   }
 }
 
-function updateAffinity(message) {
-  const text = message.toLowerCase();
-  let increase = 0.2;
+function updateAffinity(message, reply) {
+  const text = (message + ' ' + (reply || '')).toLowerCase();
 
-  const praise =
-    /хикари.*(милая|красивая|умная|люблю|лучшая|замечательная)|ты (милая|красивая|умная|прекрасная|замечательная)|спасибо.*(хикари|тебе)|обнимаю|скучаю/.test(text);
+  const negative =
+    /злюсь|раздраж|сердит|бесит|гнев|злой|обидел|обиделась|обидно|обижаюсь|надул|несправедливо|не разговариваю/.test(text);
 
-  const personal =
-    text.length > 100 &&
-    /(я чувствую|мне грустно|мне радостно|я переживаю|моя мечта|моя история|я боюсь|я счастлив|я счастлива|мне важно|я хочу поделиться)/.test(text);
+  if (negative) {
+    affinity.score = Math.max(0, affinity.score - 1);
+  } else {
+    let increase = 0.2;
 
-  if (praise) increase += 0.8;
-  if (personal) increase += 0.7;
+    const praise =
+      /хикари.*(милая|красивая|умная|люблю|лучшая|замечательная)|ты (милая|красивая|умная|прекрасная|замечательная)|спасибо.*(хикари|тебе)|обнимаю|скучаю/.test(text);
 
-  affinity.score = Math.min(100, affinity.score + increase);
+    const personal =
+      text.length > 100 &&
+      /(я чувствую|мне грустно|мне радостно|я переживаю|моя мечта|моя история|я боюсь|я счастлив|я счастлива|мне важно|я хочу поделиться)/.test(text);
+
+    if (praise) increase += 0.8;
+    if (personal) increase += 0.7;
+
+    affinity.score = Math.min(100, affinity.score + increase);
+  }
+
   affinity.lastActiveAt = Date.now();
 
   saveAffinity();
