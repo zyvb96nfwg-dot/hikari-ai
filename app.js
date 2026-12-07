@@ -995,7 +995,10 @@ if (chatPanel) {
       return;
     }
 
-    chatPanel.classList.add('collapsed');
+chatPanel.style.height = '';
+chatPanel.classList.remove('is-resized');
+chatPanel.classList.add('collapsed');
+
   });
 
   chatPanel.addEventListener('click', () => {
