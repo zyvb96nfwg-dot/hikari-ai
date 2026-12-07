@@ -38,6 +38,7 @@ body {
   background-position: center center;
   background-repeat: no-repeat;
 }
+
 .stage.day {
   background-image: url("images/room-background_day.PNG");
 }
@@ -71,6 +72,11 @@ body {
   margin: 0 auto;
   padding: 12px;
 
+  display: flex;
+  flex-direction: column;
+
+  max-height: 75dvh;
+
   background: rgba(18, 24, 42, 0.38);
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 28px;
@@ -81,9 +87,7 @@ body {
   box-shadow:
     0 8px 32px rgba(0, 0, 0, 0.22),
     inset 0 1px 0 rgba(255, 255, 255, 0.16);
-}
 
-.chat {
   transition: all 0.3s ease;
 }
 
@@ -96,7 +100,8 @@ body {
 }
 
 .chat.collapsed #messages,
-.chat.collapsed .controls {
+.chat.collapsed .controls,
+.chat.collapsed .chat-resize-handle {
   display: none;
 }
 
@@ -106,6 +111,27 @@ body {
   color: white;
 }
 
+/* Ручка изменения высоты чата */
+
+.chat-resize-handle {
+  flex: 0 0 18px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ns-resize;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chat-resize-handle::after {
+  content: "";
+  width: 38px;
+  height: 4px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.65);
+}
+
 /* Область сообщений */
 
 #messages {
@@ -113,6 +139,7 @@ body {
   flex-direction: column;
   gap: 8px;
   max-height: 23vh;
+  min-height: 0;
   overflow-y: auto;
   margin-bottom: 10px;
   scrollbar-width: none;
@@ -121,6 +148,8 @@ body {
 #messages::-webkit-scrollbar {
   display: none;
 }
+
+/* Сообщения */
 
 .bubble {
   width: fit-content;
@@ -193,7 +222,7 @@ body {
   padding: 12px 20px 20px;
   overflow-x: auto;
   white-space: pre;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.5;
   -webkit-overflow-scrolling: touch;
 }
@@ -228,6 +257,7 @@ body {
   align-items: center;
   gap: 7px;
   width: 100%;
+  flex: 0 0 auto;
 }
 
 #message {
@@ -235,15 +265,12 @@ body {
   min-width: 0;
   height: 46px;
   padding: 0 14px;
-
   color: white;
   font-size: 16px;
   outline: none;
-
   background: rgba(255, 255, 255, 0.13);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 24px;
-
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
@@ -257,20 +284,16 @@ body {
   width: 44px;
   height: 44px;
   padding: 0;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   color: white;
   font-size: 18px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.3);
-
   background: rgba(255, 255, 255, 0.17);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -319,7 +342,8 @@ body {
     padding: 0 11px;
   }
 }
-/* Только значки на кнопках озвучки и микрофона */
+
+/* Значки озвучки и микрофона */
 
 #voiceToggle,
 #listenToggle {
@@ -336,7 +360,7 @@ body {
   font-size: 18px;
 }
 
-/* НАСТРОЙКИ — стеклянный стиль iPhone */
+/* Настройки */
 
 #settingsOpen {
   position: absolute;
@@ -447,7 +471,7 @@ body {
   }
 }
 
-/* Стеклянное подменю выбора образа */
+/* Подменю выбора образа */
 
 #outfitPicker {
   position: absolute;
@@ -459,23 +483,18 @@ body {
   display: flex;
   flex-direction: column;
   gap: 3px;
-
   border: 1px solid rgba(255,255,255,0.28);
   border-radius: 22px;
   background: rgba(30,38,58,0.48);
-
   -webkit-backdrop-filter: blur(28px) saturate(180%);
   backdrop-filter: blur(28px) saturate(180%);
-
   box-shadow: 0 12px 40px rgba(0,0,0,0.25),
               inset 0 1px 0 rgba(255,255,255,0.18);
-
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transform: translateY(-10px) scale(0.97);
   transform-origin: top left;
-
   transition: opacity 0.25s ease,
               transform 0.25s ease,
               visibility 0.25s ease;
@@ -512,7 +531,6 @@ body {
     transition: none;
   }
 }
-
 
 /* Профиль Хикари */
 
@@ -667,4 +685,3 @@ body.profile-open #profileBackdrop {
     transition: none;
   }
 }
-
