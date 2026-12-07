@@ -109,7 +109,11 @@ async function loadTokenStats() {
     });
 
     const data = await readResponse(response);
-
+    
+    if (data.dailyTokens) {
+  renderTokenStats(data.dailyTokens);
+}
+    
     if (response.ok && data.dailyTokens) {
       renderTokenStats(data.dailyTokens);
     }
