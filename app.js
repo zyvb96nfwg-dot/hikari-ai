@@ -216,10 +216,12 @@ codeElement.innerHTML = escapedCode.replace(
     p.appendChild(paragraph);
   }
 
-  messages.appendChild(p);
-  messages.scrollTop = messages.scrollHeight;
-}
+    messages.appendChild(p);
 
+  requestAnimationFrame(() => {
+    messages.scrollTop = messages.scrollHeight;
+  });
+}
 // Безопасное чтение ответа сервера
 async function readResponse(response) {
   const text = await response.text();
