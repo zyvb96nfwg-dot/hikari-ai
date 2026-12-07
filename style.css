@@ -150,11 +150,12 @@ body {
 /* Блоки кода Хикари */
 
 .bubble:has(.code-block) {
+  width: 100%;
+  max-width: 100%;
   padding: 0;
   background: transparent;
   border: none;
   overflow: visible;
-  max-width: 100%;
 }
 
 .code-block {
