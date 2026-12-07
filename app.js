@@ -636,3 +636,63 @@ if (profileClose) {
 if (profileBackdrop) {
   profileBackdrop.addEventListener('click', closeProfile);
 }
+// Загрузка и сохранение фотографии профиля
+const avatarInput = document.getElementById('profileAvatarInput');
+const avatarImage = document.getElementById('profileAvatarImage');
+const avatarCamera = document.getElementById('profileCamera');
+
+function showProfileAvatar(src) {
+  if (!avatarImage || !avatarCamera) return;
+
+  avatarImage.src = src;
+  avatarImage.hidden = false;
+  avatarCamera.hidden = true;
+}
+
+const avatarStorageKey = 'hikariProfileAvatar_' + hikariUserId;
+
+try {
+  const savedAvatar = localStorage.getItem(avatarStorageKey);
+  if (savedAvatar) showProfileAvatar(savedAvatar);
+} catch (error) {
+  console.warn('Не удалось загрузить фото профиля:', error);
+}
+
+if (avatarInput) {
+  avatarInput.addEventListener('change', () => {
+    const file = avatarInput.files && avatarInput.files[0];
+    if (!file || !file.type.startsWith('image/')) return;
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      const photo = new Image();
+
+      photo.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 256;
+
+        const ctx = canvas.getContext('2d');
+        const side = Math.min(photo.width, photo.height);
+        const x = (photo.width - side) / 2;
+        const y = (photo.height - side) / 2;
+
+        ctx.drawImage(photo, x, y, side, side, 0, 0, 256, 256);
+
+        const result = canvas.toDataURL('image/jpeg', 0.78);
+
+        try {
+          localStorage.setItem(avatarStorageKey, result);
+          showProfileAvatar(result);
+        } catch (error) {
+          alert('Не удалось сохранить фото. Попробуй выбрать фотографию поменьше.');
+        }
+      };
+
+      photo.src = reader.result;
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
