@@ -1007,11 +1007,86 @@ chatPanel.classList.add('collapsed');
     }
   });
 }
-// Ручное изменение высоты чата
+
+  
+// Сворачивание и разворачивание чата
+const chatPanel = document.querySelector('.chat');
 const resizeHandle = document.querySelector('.chat-resize-handle');
 
+// Подгонка высоты под последнее сообщение
+function fitChatToLastMessage() {
+  if (!chatPanel || !messages) return;
+
+  const lastMessage = messages.lastElementChild;
+  const controls = chatPanel.querySelector('.controls');
+
+  if (!lastMessage || !controls || !resizeHandle) return;
+
+  const styles = getComputedStyle(chatPanel);
+
+  const padding =
+    parseFloat(styles.paddingTop) +
+    parseFloat(styles.paddingBottom);
+
+  const borders =
+    parseFloat(styles.borderTopWidth) +
+    parseFloat(styles.borderBottomWidth);
+
+  const gap = parseFloat(getComputedStyle(messages).gap) || 0;
+  const margin =
+    parseFloat(getComputedStyle(messages).marginBottom) || 0;
+
+  const desiredHeight =
+    lastMessage.getBoundingClientRect().height +
+    controls.getBoundingClientRect().height +
+    resizeHandle.getBoundingClientRect().height +
+    padding + borders + gap + margin;
+
+  const maxHeight = window.innerHeight * 0.75;
+
+  chatPanel.style.height =
+    `${Math.min(maxHeight, desiredHeight)}px`;
+
+  chatPanel.classList.add('is-resized');
+
+  messages.scrollTop = messages.scrollHeight;
+}
+
+if (chatPanel) {
+  // Автоматическое сворачивание
+  document.addEventListener('click', event => {
+    if (
+      event.target.closest('.chat') ||
+      event.target.closest('#settingsOpen') ||
+      event.target.closest('#profileOpen') ||
+      event.target.closest('#settingsMenu') ||
+      event.target.closest('#outfitPicker') ||
+      event.target.closest('#profileDrawer')
+    ) {
+      return;
+    }
+
+    chatPanel.style.height = '';
+    chatPanel.classList.remove('is-resized');
+    chatPanel.classList.add('collapsed');
+  });
+
+  // Разворачивание с подгонкой размера
+  chatPanel.addEventListener('click', () => {
+    if (chatPanel.classList.contains('collapsed')) {
+      chatPanel.classList.remove('collapsed');
+
+      requestAnimationFrame(() => {
+        fitChatToLastMessage();
+      });
+    }
+  });
+}
+
+// Ручное изменение высоты чата
 if (chatPanel && resizeHandle) {
-  const standardChatHeight = chatPanel.getBoundingClientRect().height;
+  const standardChatHeight =
+    chatPanel.getBoundingClientRect().height;
 
   let startY = 0;
   let startHeight = 0;
@@ -1035,7 +1110,6 @@ if (chatPanel && resizeHandle) {
     if (activePointer !== event.pointerId) return;
 
     const difference = startY - event.clientY;
-
     const maxHeight = window.innerHeight * 0.75;
 
     const newHeight = Math.min(
@@ -1044,6 +1118,9 @@ if (chatPanel && resizeHandle) {
     );
 
     chatPanel.style.height = `${newHeight}px`;
+
+    // Оставляем последние сообщения видимыми
+    messages.scrollTop = messages.scrollHeight;
   });
 
   function stopResize(event) {
