@@ -1004,3 +1004,52 @@ if (chatPanel) {
     }
   });
 }
+// Ручное изменение высоты чата
+const resizeHandle = document.querySelector('.chat-resize-handle');
+
+if (chatPanel && resizeHandle) {
+  const standardChatHeight = chatPanel.getBoundingClientRect().height;
+
+  let startY = 0;
+  let startHeight = 0;
+  let activePointer = null;
+
+  resizeHandle.addEventListener('pointerdown', event => {
+    if (chatPanel.classList.contains('collapsed')) return;
+
+    event.preventDefault();
+
+    activePointer = event.pointerId;
+    startY = event.clientY;
+    startHeight = chatPanel.getBoundingClientRect().height;
+
+    chatPanel.classList.add('is-resized', 'is-resizing');
+
+    resizeHandle.setPointerCapture(event.pointerId);
+  });
+
+  resizeHandle.addEventListener('pointermove', event => {
+    if (activePointer !== event.pointerId) return;
+
+    const difference = startY - event.clientY;
+
+    const maxHeight = window.innerHeight * 0.75;
+
+    const newHeight = Math.min(
+      maxHeight,
+      Math.max(standardChatHeight, startHeight + difference)
+    );
+
+    chatPanel.style.height = `${newHeight}px`;
+  });
+
+  function stopResize(event) {
+    if (activePointer !== event.pointerId) return;
+
+    activePointer = null;
+    chatPanel.classList.remove('is-resizing');
+  }
+
+  resizeHandle.addEventListener('pointerup', stopResize);
+  resizeHandle.addEventListener('pointercancel', stopResize);
+}
