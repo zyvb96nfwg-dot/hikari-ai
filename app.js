@@ -55,6 +55,70 @@ function getLocalDateTime() {
   );
 }
 
+
+// Учёт дневных токенов
+const tokensUsedElement = document.getElementById('profileTokensUsed');
+const tokensLimitElement = document.getElementById('profileTokensLimit');
+const tokensRemainingElement = document.getElementById('profileTokensRemaining');
+const tokensFillElement = document.getElementById('profileTokensFill');
+
+function renderTokenStats(stats) {
+  if (!stats) return;
+
+  const used = Number(stats.used) || 0;
+  const limit = Number(stats.limit) || 200000;
+  const remaining = Math.max(0, Number(stats.remaining) || 0);
+
+  const compact = number =>
+    new Intl.NumberFormat('ru-RU', {
+      notation: 'compact',
+      maximumFractionDigits: 1
+    }).format(number);
+
+  if (tokensUsedElement) {
+    tokensUsedElement.textContent = compact(used);
+  }
+
+  if (tokensLimitElement) {
+    tokensLimitElement.textContent = compact(limit);
+  }
+
+  if (tokensRemainingElement) {
+    tokensRemainingElement.textContent =
+      'Осталось ' + remaining.toLocaleString('ru-RU') + ' токенов';
+  }
+
+  if (tokensFillElement) {
+    const percent = limit > 0
+      ? Math.min(100, used / limit * 100)
+      : 0;
+
+    tokensFillElement.style.width = percent + '%';
+  }
+}
+
+async function loadTokenStats() {
+  try {
+    const response = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'get_token_stats',
+        userId: hikariUserId
+      })
+    });
+
+    const data = await readResponse(response);
+
+    if (response.ok && data.dailyTokens) {
+      renderTokenStats(data.dailyTokens);
+    }
+  } catch (error) {
+    console.error('Ошибка загрузки токенов:', error);
+  }
+}
+
+
 // Добавление сообщения
 function add(text, className = 'hikari') {
   if (!messages) return;
