@@ -420,7 +420,8 @@ async function send() {
     updateHikariEmotion(message, lastReply);
     updateAffinity(message);
 
-    waiting.textContent = lastReply;
+    waiting.remove();
+    add(lastReply, 'hikari');
 
     if (voiceEnabled) speakReply(lastReply);
 
