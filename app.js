@@ -13,12 +13,9 @@ let recognition = null;
 
 const voiceToggle = document.getElementById('voiceToggle');
 const listenToggle = document.getElementById('listenToggle');
-const outfitOpen = document.getElementById('outfitOpen');
-const outfitClose = document.getElementById('outfitClose');
-const outfitDrawer = document.getElementById('outfitDrawer');
 const hikariImage = document.getElementById('hikari-image');
 
-// Постоянный ID этого браузера для отдельной памяти Хикари
+// Постоянный ID этого браузера
 function getHikariUserId() {
   const storageKey = 'hikariUserId';
 
@@ -26,59 +23,62 @@ function getHikariUserId() {
     let userId = localStorage.getItem(storageKey);
 
     if (!userId) {
-      if (typeof crypto !== 'undefined' && crypto.randomUUID) {
-        userId = crypto.randomUUID();
-      } else {
-        userId = 'hikari-' +
-          Date.now().toString(36) + '-' +
-          Math.random().toString(36).slice(2) +
-          Math.random().toString(36).slice(2);
-      }
+      userId = typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : 'hikari-' + Date.now().toString(36) +
+          '-' + Math.random().toString(36).slice(2);
 
       localStorage.setItem(storageKey, userId);
     }
 
     return userId;
   } catch (error) {
-    console.error('Не удалось сохранить ID браузера:', error);
-
-    return 'hikari-' +
-      Date.now().toString(36) + '-' +
-      Math.random().toString(36).slice(2) +
-      Math.random().toString(36).slice(2);
+    console.error('Ошибка ID браузера:', error);
+    return 'hikari-' + Date.now().toString(36);
   }
 }
 
 const hikariUserId = getHikariUserId();
 
-// Местная дата и время пользователя
+// Местная дата и время
 function getLocalDateTime() {
   const now = new Date();
   const pad = number => String(number).padStart(2, '0');
 
   const offset = -now.getTimezoneOffset();
   const sign = offset >= 0 ? '+' : '-';
-  const offsetHours = pad(Math.floor(Math.abs(offset) / 60));
-  const offsetMinutes = pad(Math.abs(offset) % 60);
 
   return (
     `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}` +
     `T${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}` +
-    `${sign}${offsetHours}:${offsetMinutes}`
+    `${sign}${pad(Math.floor(Math.abs(offset) / 60))}:${pad(Math.abs(offset) % 60)}`
   );
 }
 
-function add(text, className) {
+// Добавление сообщения
+function add(text, className = 'hikari') {
   if (!messages) return;
 
   const p = document.createElement('p');
   p.className = 'bubble ' + className;
-  p.textContent = text;
+  p.textContent = String(text);
+
   messages.appendChild(p);
   messages.scrollTop = messages.scrollHeight;
 }
 
-// Проверка планов при открытии сайта
+// Безопасное чтение ответа сервера
+async function readResponse(response) {
+  const text = await response.text();
+
+  try {
+    return text ? JSON.parse(text) : {};
+  } catch {
+    return { reply: text };
+  }
+}
+
+// Проверка запланированных событий
 async function checkHikariEvents() {
   try {
     const response = await fetch(WORKER_URL, {
@@ -93,23 +93,21 @@ async function checkHikariEvents() {
 
     if (!response.ok) return;
 
-    const data = await response.json();
+    const data = await readResponse(response);
 
     if (data.reply && data.reply.trim()) {
       add(data.reply, 'hikari');
 
-      if (voiceEnabled) {
-        speakReply(data.reply);
-      }
+      if (voiceEnabled) speakReply(data.reply);
     }
   } catch (error) {
-    console.error('Hikari event check error:', error);
+    console.error('Проверка событий:', error);
   }
 }
 
-// Проверяем события после загрузки страницы
 checkHikariEvents();
 
+// Голосовой ответ
 function stopAudio() {
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
@@ -128,35 +126,114 @@ function speakReply(text) {
 
   const voices = window.speechSynthesis.getVoices();
 
-  const siriVoice = voices.find(voice =>
-    voice.name.toLowerCase().includes('siri') &&
-    voice.lang.toLowerCase().startsWith('ru')
-  );
-
   const russianVoice = voices.find(voice =>
     voice.lang.toLowerCase().startsWith('ru')
   );
 
-  utterance.voice = siriVoice || russianVoice || null;
-
+  utterance.voice = russianVoice || null;
   window.speechSynthesis.speak(utterance);
 }
 
-// Отправка сообщения Хикари
+// Система симпатии
+const affinityKey = 'hikariAffinity_' + hikariUserId;
+const affinityValue = document.getElementById('profileAffinityValue');
+const affinityFill = document.getElementById('profileAffinityFill');
+
+let affinity = {
+  score: 10,
+  lastActiveAt: Date.now()
+};
+
+function loadAffinity() {
+  try {
+    const saved = localStorage.getItem(affinityKey);
+
+    if (saved) {
+      const parsed = JSON.parse(saved);
+
+      if (
+        Number.isFinite(parsed.score) &&
+        Number.isFinite(parsed.lastActiveAt)
+      ) {
+        affinity.score = Math.max(0, Math.min(100, parsed.score));
+
+        const inactiveHours = Math.floor(
+          (Date.now() - parsed.lastActiveAt) / 3600000
+        );
+
+        affinity.score = Math.max(0, affinity.score - inactiveHours);
+      }
+    }
+  } catch (error) {
+    console.warn('Не удалось загрузить симпатию:', error);
+  }
+
+  affinity.lastActiveAt = Date.now();
+  saveAffinity();
+  renderAffinity();
+}
+
+function saveAffinity() {
+  try {
+    localStorage.setItem(affinityKey, JSON.stringify(affinity));
+  } catch (error) {
+    console.warn('Не удалось сохранить симпатию:', error);
+  }
+}
+
+function renderAffinity() {
+  const score = Math.round(affinity.score);
+
+  if (affinityValue) {
+    affinityValue.textContent = score + '%';
+  }
+
+  if (affinityFill) {
+    affinityFill.style.width = score + '%';
+  }
+}
+
+function updateAffinity(message) {
+  const text = message.toLowerCase();
+  let increase = 0.2;
+
+  const praise =
+    /хикари.*(милая|красивая|умная|люблю|лучшая|замечательная)|ты (милая|красивая|умная|прекрасная|замечательная)|спасибо.*(хикари|тебе)|обнимаю|скучаю/.test(text);
+
+  const personal =
+    text.length > 100 &&
+    /(я чувствую|мне грустно|мне радостно|я переживаю|моя мечта|моя история|я боюсь|я счастлив|я счастлива|мне важно|я хочу поделиться)/.test(text);
+
+  if (praise) increase += 0.8;
+  if (personal) increase += 0.7;
+
+  affinity.score = Math.min(100, affinity.score + increase);
+  affinity.lastActiveAt = Date.now();
+
+  saveAffinity();
+  renderAffinity();
+}
+
+loadAffinity();
+
+// Отправка сообщения
 async function send() {
   if (!input || !messages || !sendButton) return;
 
   const message = input.value.trim();
+
   if (!message || busy) return;
 
   add(message, 'user');
   input.value = '';
+
   busy = true;
   sendButton.disabled = true;
 
   const waiting = document.createElement('p');
   waiting.className = 'bubble hikari';
   waiting.textContent = 'Хикари думает… 💭';
+
   messages.appendChild(waiting);
   messages.scrollTop = messages.scrollHeight;
 
@@ -165,13 +242,13 @@ async function send() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        message: message,
+        message,
         userId: hikariUserId,
         localDateTime: getLocalDateTime()
       })
     });
 
-    const data = await response.json();
+    const data = await readResponse(response);
 
     if (!response.ok) {
       throw new Error(data.error || data.message || 'Ошибка соединения');
@@ -188,18 +265,18 @@ async function send() {
     lastReply = String(reply).trim();
 
     updateHikariEmotion(message, lastReply);
+    updateAffinity(message);
 
     waiting.textContent = lastReply;
 
-    if (voiceEnabled) {
-      speakReply(lastReply);
-    }
+    if (voiceEnabled) speakReply(lastReply);
 
     messages.scrollTop = messages.scrollHeight;
 
   } catch (error) {
     waiting.textContent =
       'Ой, не получилось связаться с моим ИИ 😿 Попробуй ещё раз чуть позже.';
+
     console.error('Hikari AI error:', error);
 
   } finally {
@@ -214,17 +291,16 @@ if (sendButton) {
 }
 
 if (input) {
-  input.addEventListener('keydown', (event) => {
+  input.addEventListener('keydown', event => {
     if (event.key === 'Enter') send();
   });
 }
 
-// Включение и выключение голоса
+// Включение и выключение озвучивания
 if (voiceToggle) {
   voiceToggle.addEventListener('click', () => {
     voiceEnabled = !voiceEnabled;
 
-    voiceToggle.textContent = '🔊';
     voiceToggle.classList.toggle('active', voiceEnabled);
     voiceToggle.setAttribute('aria-pressed', String(voiceEnabled));
 
@@ -241,8 +317,14 @@ function stopListening() {
   listening = false;
 
   if (recognition) {
-    recognition.stop();
+    const currentRecognition = recognition;
     recognition = null;
+
+    try {
+      currentRecognition.stop();
+    } catch (error) {
+      console.warn('Остановка микрофона:', error);
+    }
   }
 
   if (listenToggle) {
@@ -258,7 +340,7 @@ function startListening() {
 
   if (!SpeechRecognition) {
     alert(
-      'Голосовой разговор не поддерживается этим браузером. На iPhone можно использовать диктовку клавиатуры.'
+      'Голосовой ввод не поддерживается этим браузером. На iPhone можно использовать диктовку клавиатуры.'
     );
     return;
   }
@@ -268,8 +350,9 @@ function startListening() {
   recognition.continuous = true;
   recognition.interimResults = false;
 
-  recognition.onresult = (event) => {
+  recognition.onresult = event => {
     const result = event.results[event.results.length - 1];
+
     if (!result.isFinal) return;
 
     const spokenText = result[0].transcript.trim();
@@ -280,7 +363,7 @@ function startListening() {
     }
   };
 
-  recognition.onerror = (event) => {
+  recognition.onerror = event => {
     console.log('Распознавание речи:', event.error);
 
     if (event.error === 'not-allowed') {
@@ -290,15 +373,15 @@ function startListening() {
   };
 
   recognition.onend = () => {
-    if (listening) {
-      listening = false;
+    listening = false;
 
-      if (listenToggle) {
-        listenToggle.textContent = '🎙️';
-        listenToggle.classList.remove('active');
-        listenToggle.setAttribute('aria-pressed', 'false');
-      }
+    if (listenToggle) {
+      listenToggle.textContent = '🎙️';
+      listenToggle.classList.remove('active');
+      listenToggle.setAttribute('aria-pressed', 'false');
     }
+
+    recognition = null;
   };
 
   try {
@@ -306,7 +389,6 @@ function startListening() {
     listening = true;
 
     if (listenToggle) {
-      listenToggle.textContent = '🎙️';
       listenToggle.classList.add('active');
       listenToggle.setAttribute('aria-pressed', 'true');
     }
@@ -327,40 +409,12 @@ if (listenToggle) {
   });
 }
 
-// Открытие и закрытие выбора образов
-function openDrawer() {
-  if (!outfitDrawer) return;
-
-  outfitDrawer.classList.add('open');
-  outfitDrawer.setAttribute('aria-hidden', 'false');
-}
-
-function closeDrawer() {
-  if (!outfitDrawer) return;
-
-  outfitDrawer.classList.remove('open');
-  outfitDrawer.setAttribute('aria-hidden', 'true');
-}
-
-if (outfitOpen) {
-  outfitOpen.addEventListener('click', openDrawer);
-}
-
-if (outfitClose) {
-  outfitClose.addEventListener('click', closeDrawer);
-}
-
-if (outfitDrawer) {
-  outfitDrawer.addEventListener('click', (event) => {
-    if (event.target === outfitDrawer) closeDrawer();
-  });
-}
-
-// Загрузка образов и эмоций Хикари
+// Загрузка образов Хикари
 function loadHikariImage(number, emotion = '') {
   if (!hikariImage) return;
 
   number = Number(number);
+
   if (![1, 2, 3].includes(number)) return;
 
   hikariImage.dataset.outfit = String(number);
@@ -387,10 +441,10 @@ function loadHikariImage(number, emotion = '') {
     }
   };
 
-  hikariImage.src = candidates[attempt];
+  hikariImage.src = candidates[0];
 }
 
-// Определение эмоции по сообщению и ответу
+// Определение эмоции
 function chooseHikariEmotion(message, reply) {
   const text = (message + ' ' + reply).toLowerCase();
 
@@ -414,8 +468,7 @@ function updateHikariEmotion(message, reply) {
 
   if (currentOutfit !== 1) return;
 
-  const emotion = chooseHikariEmotion(message, reply);
-  loadHikariImage(1, emotion);
+  loadHikariImage(1, chooseHikariEmotion(message, reply));
 }
 
 // Начальный образ
@@ -423,38 +476,96 @@ if (hikariImage) {
   loadHikariImage(1);
 }
 
-// Переключение образов в боковой панели
-document.querySelectorAll('.outfit-option').forEach((button) => {
-  button.addEventListener('click', () => {
-    const number = button.dataset.outfit;
-    loadHikariImage(number);
-    closeDrawer();
-  });
-});
-
-// Стеклянное меню настроек
+// Элементы меню
 const settingsOpen = document.getElementById('settingsOpen');
 const settingsMenu = document.getElementById('settingsMenu');
 const settingsBackdrop = document.getElementById('settingsBackdrop');
 
+const outfitPicker = document.getElementById('outfitPicker');
+const settingsOutfitButton = document.getElementById('settingsOutfit');
+
+const profileOpen = document.getElementById('profileOpen');
+const profileClose = document.getElementById('profileClose');
+const profileBackdrop = document.getElementById('profileBackdrop');
+const profileDrawer = document.getElementById('profileDrawer');
+
+// Закрытие меню настроек
+function closeSettings() {
+  if (settingsMenu) {
+    settingsMenu.classList.remove('open');
+    settingsMenu.setAttribute('aria-hidden', 'true');
+  }
+
+  if (settingsBackdrop) {
+    settingsBackdrop.classList.remove('open');
+  }
+
+  if (settingsOpen) {
+    settingsOpen.setAttribute('aria-expanded', 'false');
+  }
+}
+
+// Закрытие выбора образов
+function closeOutfitPicker() {
+  if (outfitPicker) {
+    outfitPicker.classList.remove('open');
+    outfitPicker.setAttribute('aria-hidden', 'true');
+  }
+
+  if (settingsBackdrop) {
+    settingsBackdrop.classList.remove('open');
+  }
+}
+
+// Закрытие профиля
+function closeProfile() {
+  document.body.classList.remove('profile-open');
+
+  if (profileDrawer) {
+    profileDrawer.setAttribute('aria-hidden', 'true');
+  }
+}
+
+// Открытие профиля
+function openProfile() {
+  closeSettings();
+  closeOutfitPicker();
+  closeMemoryConfirm();
+
+  document.body.classList.add('profile-open');
+
+  if (profileDrawer) {
+    profileDrawer.setAttribute('aria-hidden', 'false');
+  }
+}
+
+if (profileOpen) {
+  profileOpen.addEventListener('click', openProfile);
+}
+
+if (profileClose) {
+  profileClose.addEventListener('click', closeProfile);
+}
+
+if (profileBackdrop) {
+  profileBackdrop.addEventListener('click', closeProfile);
+}
+
+// Открытие настроек
 function openSettings() {
-  if (!settingsMenu || !settingsBackdrop || !settingsOpen) return;
+  closeProfile();
+  closeOutfitPicker();
+
+  if (!settingsMenu || !settingsBackdrop) return;
 
   settingsMenu.classList.add('open');
   settingsBackdrop.classList.add('open');
 
   settingsMenu.setAttribute('aria-hidden', 'false');
-  settingsOpen.setAttribute('aria-expanded', 'true');
-}
 
-function closeSettings() {
-  if (!settingsMenu || !settingsBackdrop || !settingsOpen) return;
-
-  settingsMenu.classList.remove('open');
-  settingsBackdrop.classList.remove('open');
-
-  settingsMenu.setAttribute('aria-hidden', 'true');
-  settingsOpen.setAttribute('aria-expanded', 'false');
+  if (settingsOpen) {
+    settingsOpen.setAttribute('aria-expanded', 'true');
+  }
 }
 
 if (settingsOpen) {
@@ -467,46 +578,13 @@ if (settingsOpen) {
   });
 }
 
-if (settingsBackdrop) {
-  settingsBackdrop.addEventListener('click', closeSettings);
-}
-
-// Закрываем меню после выбора пункта
-if (settingsMenu) {
-  settingsMenu.addEventListener('click', (event) => {
-    if (event.target.closest('button')) {
-      closeSettings();
-    }
-  });
-}
-
-// Переключение образов через стеклянное меню
-const outfitPicker = document.getElementById('outfitPicker');
-const settingsOutfitButton = document.getElementById('settingsOutfit');
-
-function closeOutfitPicker() {
-  if (outfitPicker) {
-    outfitPicker.classList.remove('open');
-    outfitPicker.setAttribute('aria-hidden', 'true');
-  }
-
-  if (settingsBackdrop) {
-    settingsBackdrop.classList.remove('open');
-  }
-}
-
+// Выбор образов из меню
 if (settingsOutfitButton && outfitPicker) {
-  settingsOutfitButton.addEventListener('click', (event) => {
+  settingsOutfitButton.addEventListener('click', event => {
     event.stopPropagation();
 
-    if (settingsMenu) {
-      settingsMenu.classList.remove('open');
-      settingsMenu.setAttribute('aria-hidden', 'true');
-    }
-
-    if (settingsOpen) {
-      settingsOpen.setAttribute('aria-expanded', 'false');
-    }
+    closeSettings();
+    closeProfile();
 
     outfitPicker.classList.add('open');
     outfitPicker.setAttribute('aria-hidden', 'false');
@@ -518,25 +596,39 @@ if (settingsOutfitButton && outfitPicker) {
 }
 
 if (outfitPicker) {
-  outfitPicker.addEventListener('click', (event) => {
+  outfitPicker.addEventListener('click', event => {
     const option = event.target.closest('.outfit-option');
+
     if (!option) return;
 
-    const outfitNumber = Number(option.dataset.outfit);
+    const number = Number(option.dataset.outfit);
 
-    if (outfitNumber >= 1 && outfitNumber <= 3) {
-      loadHikariImage(outfitNumber);
+    if (number >= 1 && number <= 3) {
+      loadHikariImage(number);
     }
 
     closeOutfitPicker();
   });
 }
 
+// Общий фон меню настроек и образов
 if (settingsBackdrop) {
-  settingsBackdrop.addEventListener('click', closeOutfitPicker);
+  settingsBackdrop.addEventListener('click', () => {
+    closeSettings();
+    closeOutfitPicker();
+  });
 }
 
-// Подтверждение и удаление памяти Хикари
+// Закрытие меню при выборе пункта
+if (settingsMenu) {
+  settingsMenu.addEventListener('click', event => {
+    if (event.target.closest('button')) {
+      closeSettings();
+    }
+  });
+}
+
+// Удаление памяти Хикари
 const settingsMemoryButton = document.getElementById('settingsMemory');
 const memoryConfirm = document.getElementById('memoryConfirm');
 const memoryDeleteYes = document.getElementById('memoryDeleteYes');
@@ -546,6 +638,9 @@ function openMemoryConfirm() {
   if (!memoryConfirm) return;
 
   closeSettings();
+  closeProfile();
+  closeOutfitPicker();
+
   memoryConfirm.classList.add('open');
   memoryConfirm.setAttribute('aria-hidden', 'false');
 }
@@ -558,7 +653,7 @@ function closeMemoryConfirm() {
 }
 
 if (settingsMemoryButton) {
-  settingsMemoryButton.addEventListener('click', (event) => {
+  settingsMemoryButton.addEventListener('click', event => {
     event.stopPropagation();
     openMemoryConfirm();
   });
@@ -569,7 +664,7 @@ if (memoryDeleteNo) {
 }
 
 if (memoryConfirm) {
-  memoryConfirm.addEventListener('click', (event) => {
+  memoryConfirm.addEventListener('click', event => {
     if (event.target === memoryConfirm) {
       closeMemoryConfirm();
     }
@@ -581,6 +676,7 @@ if (memoryDeleteYes) {
     if (memoryDeleteYes.disabled) return;
 
     memoryDeleteYes.disabled = true;
+
     const originalText = memoryDeleteYes.textContent;
     memoryDeleteYes.textContent = 'Удаляю…';
 
@@ -595,7 +691,7 @@ if (memoryDeleteYes) {
         })
       });
 
-      const data = await response.json();
+      const data = await readResponse(response);
 
       if (!response.ok) {
         throw new Error(data.error || data.message || 'Ошибка удаления');
@@ -605,7 +701,7 @@ if (memoryDeleteYes) {
       add(data.reply || 'Память Хикари успешно очищена 💙', 'hikari');
 
     } catch (error) {
-      console.error('Hikari memory clear error:', error);
+      console.error('Удаление памяти:', error);
       add('Не удалось удалить память. Попробуй ещё раз.', 'hikari');
 
     } finally {
@@ -614,32 +710,13 @@ if (memoryDeleteYes) {
     }
   });
 }
-// Управление профилем
-const profileOpen = document.getElementById('profileOpen');
-const profileClose = document.getElementById('profileClose');
-const profileBackdrop = document.getElementById('profileBackdrop');
 
-if (profileOpen) {
-  profileOpen.addEventListener('click', () => {
-    document.body.classList.add('profile-open');
-  });
-}
-
-function closeProfile() {
-  document.body.classList.remove('profile-open');
-}
-
-if (profileClose) {
-  profileClose.addEventListener('click', closeProfile);
-}
-
-if (profileBackdrop) {
-  profileBackdrop.addEventListener('click', closeProfile);
-}
-// Загрузка и сохранение фотографии профиля
+// Загрузка фотографии профиля
 const avatarInput = document.getElementById('profileAvatarInput');
 const avatarImage = document.getElementById('profileAvatarImage');
 const avatarCamera = document.getElementById('profileCamera');
+
+const avatarStorageKey = 'hikariProfileAvatar_' + hikariUserId;
 
 function showProfileAvatar(src) {
   if (!avatarImage || !avatarCamera) return;
@@ -649,18 +726,20 @@ function showProfileAvatar(src) {
   avatarCamera.hidden = true;
 }
 
-const avatarStorageKey = 'hikariProfileAvatar_' + hikariUserId;
-
 try {
   const savedAvatar = localStorage.getItem(avatarStorageKey);
-  if (savedAvatar) showProfileAvatar(savedAvatar);
+
+  if (savedAvatar) {
+    showProfileAvatar(savedAvatar);
+  }
 } catch (error) {
-  console.warn('Не удалось загрузить фото профиля:', error);
+  console.warn('Загрузка фотографии профиля:', error);
 }
 
 if (avatarInput) {
   avatarInput.addEventListener('change', () => {
     const file = avatarInput.files && avatarInput.files[0];
+
     if (!file || !file.type.startsWith('image/')) return;
 
     const reader = new FileReader();
@@ -674,11 +753,21 @@ if (avatarInput) {
         canvas.height = 256;
 
         const ctx = canvas.getContext('2d');
+
+        if (!ctx) {
+          alert('Не удалось обработать фотографию.');
+          return;
+        }
+
         const side = Math.min(photo.width, photo.height);
         const x = (photo.width - side) / 2;
         const y = (photo.height - side) / 2;
 
-        ctx.drawImage(photo, x, y, side, side, 0, 0, 256, 256);
+        ctx.drawImage(
+          photo,
+          x, y, side, side,
+          0, 0, 256, 256
+        );
 
         const result = canvas.toDataURL('image/jpeg', 0.78);
 
@@ -690,9 +779,32 @@ if (avatarInput) {
         }
       };
 
+      photo.onerror = () => {
+        alert('Не удалось открыть эту фотографию.');
+      };
+
       photo.src = reader.result;
     };
 
+    reader.onerror = () => {
+      alert('Не удалось прочитать файл фотографии.');
+    };
+
     reader.readAsDataURL(file);
+    avatarInput.value = '';
   });
 }
+
+// Закрытие открытых окон клавишей Escape
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+
+  closeProfile();
+  closeSettings();
+  closeOutfitPicker();
+  closeMemoryConfirm();
+
+  if (listening) {
+    stopListening();
+  }
+});
