@@ -892,3 +892,29 @@ function updateRoomBackground() {
 // Проверяем время при запуске и каждую минуту
 updateRoomBackground();
 setInterval(updateRoomBackground, 60000);
+
+// Сворачивание и разворачивание чата
+const chatPanel = document.querySelector('.chat');
+
+if (chatPanel) {
+  document.addEventListener('click', event => {
+    if (
+      event.target.closest('.chat') ||
+      event.target.closest('#settingsOpen') ||
+      event.target.closest('#profileOpen') ||
+      event.target.closest('#settingsMenu') ||
+      event.target.closest('#outfitPicker') ||
+      event.target.closest('#profileDrawer')
+    ) {
+      return;
+    }
+
+    chatPanel.classList.add('collapsed');
+  });
+
+  chatPanel.addEventListener('click', () => {
+    if (chatPanel.classList.contains('collapsed')) {
+      chatPanel.classList.remove('collapsed');
+    }
+  });
+}
