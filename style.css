@@ -729,7 +729,7 @@ body.profile-open #profileBackdrop {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-left: 10px;
+  margin-left: 0;
   vertical-align: middle;
 }
 
