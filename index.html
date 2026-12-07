@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ru">
 <head>
@@ -7,6 +8,96 @@
   <title>Hikari AI</title>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
+  <style>
+    /* Красная надпись в меню */
+    #settingsMenu #settingsMemory {
+      color: #ff8b9b;
+    }
+
+    /* Затемнение и размытие фона */
+    #memoryConfirm {
+      position: fixed;
+      z-index: 1000;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      box-sizing: border-box;
+      background: rgba(5, 10, 22, .38);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .25s ease, visibility .25s ease;
+    }
+
+    #memoryConfirm.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* Стеклянное окно */
+    .memory-confirm-box {
+      width: 100%;
+      max-width: 340px;
+      box-sizing: border-box;
+      padding: 24px 20px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, .28);
+      border-radius: 24px;
+      background: rgba(30, 38, 58, .72);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      backdrop-filter: blur(28px) saturate(180%);
+      box-shadow:
+        0 12px 40px rgba(0, 0, 0, .35),
+        inset 0 1px 0 rgba(255, 255, 255, .18),
+        0 0 25px rgba(130, 170, 255, .10);
+    }
+
+    .memory-confirm-box h2 {
+      margin: 0 0 12px;
+      color: white;
+      font-size: 20px;
+    }
+
+    .memory-confirm-box p {
+      margin: 0 0 22px;
+      color: rgba(255, 255, 255, .82);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .memory-confirm-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .memory-confirm-buttons button {
+      flex: 1;
+      min-height: 46px;
+      padding: 8px;
+      border: 1px solid rgba(255, 255, 255, .25);
+      border-radius: 15px;
+      background: rgba(255, 255, 255, .12);
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    #memoryDeleteYes {
+      border-color: rgba(255, 130, 145, .55);
+      background: rgba(220, 65, 85, .28);
+      color: #ffd9df;
+    }
+
+    .memory-confirm-buttons button:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
+  </style>
 </head>
 <body>
   <main class="app">
@@ -48,6 +139,33 @@
           Третий образ
         </button>
       </nav>
+
+      <!-- Окно подтверждения удаления памяти -->
+      <div id="memoryConfirm" aria-hidden="true">
+        <div
+          class="memory-confirm-box"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="memoryConfirmTitle"
+        >
+          <h2 id="memoryConfirmTitle">Удалить всю память?</h2>
+
+          <p>
+            Все сохранённые воспоминания и планы Хикари будут удалены.
+            Это действие нельзя отменить.
+          </p>
+
+          <div class="memory-confirm-buttons">
+            <button id="memoryDeleteYes" type="button">
+              Да, удалить
+            </button>
+
+            <button id="memoryDeleteNo" type="button">
+              Нет, отмена
+            </button>
+          </div>
+        </div>
+      </div>
 
       <div class="chat">
         <div id="messages" aria-live="polite">
