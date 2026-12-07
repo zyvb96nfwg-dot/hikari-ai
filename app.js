@@ -182,7 +182,26 @@ function add(text, className = 'hikari') {
 
     const pre = document.createElement('pre');
     const codeElement = document.createElement('code');
-    codeElement.textContent = code;
+
+const escapedCode = code.replace(/[&<>"]/g, char => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;'
+}[char]));
+
+codeElement.innerHTML = escapedCode.replace(
+  /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:const|let|var|function|return|if|else|async|await|new|class|this|true|false|null|throw|try|catch)\b|\b\d+(?:\.\d+)?\b)/g,
+  token => {
+    let color = 'code-keyword';
+
+    if (/^(\/\/|\/\*)/.test(token)) color = 'code-comment';
+    else if (/^["'`]/.test(token)) color = 'code-string';
+    else if (/^\d/.test(token)) color = 'code-number';
+
+    return `<span class="${color}">${token}</span>`;
+  }
+);
 
     pre.appendChild(codeElement);
     block.append(header, pre);
