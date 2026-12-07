@@ -199,6 +199,7 @@ body {
 }
 
 .code-block code {
+  font-size: 14px;
   font-family: SFMono-Regular, Consolas, monospace;
   color: #c5c5d5;
 }
