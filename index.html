@@ -184,13 +184,34 @@
 
   <input id="profileAvatarInput" type="file" accept="image/*" hidden>
 
+ 
+<div id="profileBackdrop"></div>
+
+<aside id="profileDrawer" aria-hidden="true">
+  <div class="profile-head">
+    <h2>Мой профиль</h2>
+    <button id="profileClose" type="button" aria-label="Закрыть">×</button>
+  </div>
+
+  <label class="profile-avatar" for="profileAvatarInput">
+    <img id="profileAvatarImage" hidden alt="Аватар">
+    <span id="profileCamera">📷</span>
+  </label>
+
+  <input
+    id="profileAvatarInput"
+    type="file"
+    accept="image/*"
+    hidden
+  >
+
   <div class="profile-card">
-    **Остаток токенов**
+    <strong>Остаток токенов</strong>
     <p>Учёт токенов ещё не подключён</p>
   </div>
 
   <div class="profile-card">
-    **Симпатия Хикари**
+    <strong>Симпатия Хикари</strong>
     <strong id="profileAffinityValue">10%</strong>
     <div class="affinity-track">
       <div id="profileAffinityFill"></div>
@@ -198,6 +219,7 @@
     <p>Шкала близости и вовлечённости</p>
   </div>
 </aside>
+
 
       <div class="chat">
         <div id="messages" aria-live="polite">
