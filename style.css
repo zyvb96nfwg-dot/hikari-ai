@@ -685,3 +685,37 @@ body.profile-open #profileBackdrop {
     transition: none;
   }
 }
+/* Растягивание окна чата */
+
+.chat-resize-handle {
+  flex: 0 0 18px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ns-resize;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chat-resize-handle::after {
+  content: "";
+  width: 38px;
+  height: 4px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.chat.is-resized #messages {
+  flex: 1 1 auto;
+  max-height: none;
+  min-height: 0;
+}
+
+.chat.is-resizing {
+  transition: none;
+}
+
+.chat.collapsed .chat-resize-handle {
+  display: none;
+}
