@@ -147,6 +147,62 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
+/* Блоки кода Хикари */
+
+.bubble:has(.code-block) {
+  padding: 0;
+  background: transparent;
+  border: none;
+  overflow: visible;
+  max-width: 100%;
+}
+
+.code-block {
+  width: 100%;
+  margin-top: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 24px;
+  background: #222222;
+  color: #e5e5e5;
+}
+
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px 10px;
+  font-size: 16px;
+  color: white;
+}
+
+.code-copy {
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: white;
+  font-size: 30px;
+  cursor: pointer;
+}
+
+.code-block pre {
+  margin: 0;
+  padding: 12px 20px 20px;
+  overflow-x: auto;
+  white-space: pre;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-overflow-scrolling: touch;
+}
+
+.code-block code {
+  font-family: SFMono-Regular, Consolas, monospace;
+  color: #c5c5d5;
+}
+
+
 /* Поле ввода и круглые кнопки */
 
 .controls {
