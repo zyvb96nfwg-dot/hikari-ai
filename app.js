@@ -757,23 +757,27 @@ function loadHikariImage(number, emotion = '') {
 }
 
 // Определение эмоции
+
 function chooseHikariEmotion(message, reply) {
   const text = (message + ' ' + reply).toLowerCase();
 
-  if (/злюсь|раздраж|сердит|бесит|гнев|злой/.test(text)) return '4';
+  // Злость и обида
+  if (
+    /злюсь|раздраж|сердит|бесит|гнев|злой|обидел|обиделась|обидно|обижаюсь|надул|несправедливо|не разговариваю/.test(text)
+  ) return '4';
 
-  if (/спать|сонн|устал|устала|засып|доброй ночи|спокойной ночи/.test(text)) return '5';
-
+  // Удивление
   if (/удив|неожидан|правда\?|серьёзно\?|серьезно\?|ого|ничего себе/.test(text)) return '1';
 
+  // Смущение
   if (/люблю|красивая|милая|милый|комплимент|обнимаю|скучаю|смущ/.test(text)) return '3';
 
+  // Радость
   if (/ура|рад|рада|счаст|здорово|прекрасно|отлично|спасибо|хорошая новость/.test(text)) return '2';
-  
-  if (/обидел|обиделась|обидно|обижаюсь|надул|несправедливо|не разговариваю/.test(text)) return '6';
 
   return '';
 }
+
 
 function updateHikariEmotion(message, reply) {
   if (!hikariImage) return;
