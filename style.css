@@ -746,3 +746,45 @@ body.profile-open #profileBackdrop {
 .outfit-indicators i.active {
   background: currentColor;
 }
+
+#attachButton {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  font-size: 28px;
+  background: rgba(255,255,255,0.2);
+}
+
+#message {
+  flex: 1;
+  min-width: 0;
+}
+
+#send {
+  display: none !important;
+}
+
+.attached-preview {
+  max-width: 180px;
+  max-height: 180px;
+  display: block;
+  margin-top: 8px;
+  border-radius: 12px;
+  object-fit: contain;
+}
+
+.file-preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: white;
+  font-size: 13px;
+}
+
+.file-preview button {
+  border: 0;
+  color: white;
+  background: transparent;
+  font-size: 20px;
+}
