@@ -483,14 +483,15 @@ function addUserImage(imageData) {
   requestAnimationFrame(scrollLastMessageToStart);
 }
 
+
 // Отправка сообщения
 async function send() {
-  if (!input || !messages) return;
+  if (!input || !messages || busy) return;
 
   const message = input.value.trim();
   const image = selectedImage;
 
-  if ((!message && !image) || busy) return;
+  if (!message && !image) return;
 
   if (message) add(message, 'user');
   if (image) addUserImage(image);
@@ -517,82 +518,21 @@ async function send() {
   messages.appendChild(waiting);
 
   try {
-    const response = await fetch(WORKER_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        message: message || 'Посмотри на это изображение и расскажи, что видишь.',
-        image,
-        userId: hikariUserId,
-        localDateTime: getLocalDateTime()
-      })
-    });
-
-    const data = await readResponse(response);
-
-    if (!response.ok) {
-      throw new Error(data.error || 'Ошибка соединения');
-    }
-
-    const reply = data.reply ||
-      data.response ||
-      data.choices?.[0]?.message?.content;
-
-    if (!reply) {
-      throw new Error('ИИ вернул пустой ответ');
-    }
-
-    lastReply = String(reply).trim();
-
-    updateHikariEmotion(message, lastReply);
-    updateAffinity(message, lastReply);
-
-    waiting.remove();
-    add(lastReply, 'hikari');
-
-    requestAnimationFrame(() => {
-      fitChatToLastMessage();
-    });
-
-    if (voiceEnabled) speakReply(lastReply);
-
-  } catch (error) {
-    console.error('Hikari AI error:', error);
-    waiting.textContent =
-      error.message || 'Что-то пошло не так 😿';
-
-  } finally {
-    busy = false;
-    input.focus();
-  }
-}
-
-// Отправка по Enter
-if (input) {
-  input.addEventListener('keydown', event => {
-    if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault();
-      send();
-    }
-  });
-}
-  
-
-  
-    // ОПРЕДЕЛЕНИЕ ПРОСЬБЫ СОЗДАТЬ ИЗОБРАЖЕНИЕ
-
+    // Проверяем, просит ли пользователь создать изображение
     const explicitImageCommand = /^\/image(?:\s|$)/i.test(message);
 
     const imageIntent =
-      explicitImageCommand ||
+      !image &&
       (
-        /(?:картинк|изображен|рисунок|иллюстрац|фото)/i.test(message) &&
-        /(?:созда|сгенерир|нарис|изобраз|можешь|могла бы|мог бы|можно|хочу|сделай|сделать)/i.test(message) &&
-        !/^\s*как\s+(?:мне\s+)?(?:создать|сгенерировать|нарисовать)/i.test(message)
+        explicitImageCommand ||
+        (
+          /(?:картинк|изображен|рисунок|иллюстрац|фото)/i.test(message) &&
+          /(?:созда|сгенерир|нарис|изобраз|можешь|могла бы|мог бы|можно|хочу|сделай|сделать)/i.test(message) &&
+          !/^\s*как\s+(?:мне\s+)?(?:создать|сгенерировать|нарисовать)/i.test(message)
+        )
       );
 
+    // Отдельный запрос на генерацию изображения
     if (imageIntent) {
       let prompt = message;
 
@@ -612,17 +552,14 @@ if (input) {
         .replace(/[\s,.:;!?—-]+$/, '')
         .trim();
 
-      // Если пользователь только спрашивает о возможности
       if (!prompt) {
         waiting.remove();
         add(
-          'Конечно! 💙 Я умею создавать картинки. Опиши, что хочешь увидеть, и я нарисую это для тебя!',
+          'Конечно! 💙 Я умею создавать картинки. Расскажи, что именно хочешь увидеть, и я нарисую это для тебя!',
           'hikari'
         );
         return;
       }
-
-      // Отправляем запрос непосредственно в Cloudflare AI
 
       waiting.textContent = 'Хикари рисует для тебя… 🎨';
 
@@ -641,9 +578,7 @@ if (input) {
       const data = await readResponse(response);
 
       if (!response.ok) {
-        throw new Error(
-          data.error || 'Не удалось создать изображение'
-        );
+        throw new Error(data.error || 'Не удалось создать изображение');
       }
 
       if (!data.image) {
@@ -652,19 +587,18 @@ if (input) {
 
       waiting.remove();
       addGeneratedImage(data.image, data.remainingImages);
-
       return;
     }
 
-    // ОБЫЧНОЕ ОБЩЕНИЕ С ХИКАРИ
-
+    // Обычное сообщение или изображение для анализа
     const response = await fetch(WORKER_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        message,
+        message: message || 'Посмотри на это изображение и расскажи, что на нём изображено.',
+        image: image || null,
         userId: hikariUserId,
         localDateTime: getLocalDateTime()
       })
@@ -673,9 +607,7 @@ if (input) {
     const data = await readResponse(response);
 
     if (!response.ok) {
-      throw new Error(
-        data.error || data.message || 'Ошибка соединения'
-      );
+      throw new Error(data.error || data.message || 'Ошибка соединения');
     }
 
     const reply = data.reply ||
@@ -706,27 +638,25 @@ if (input) {
 
   } catch (error) {
     console.error('Hikari AI error:', error);
-
-    waiting.textContent =
-      error.message || 'Ой, что-то пошло не так 😿';
+    waiting.textContent = error.message || 'Ой, что-то пошло не так 😿';
 
   } finally {
     busy = false;
-    sendButton.disabled = false;
     input.focus();
   }
 }
 
-
-if (sendButton) {
-  sendButton.addEventListener('click', send);
-}
-
+// Отправка по Enter — только один обработчик
 if (input) {
   input.addEventListener('keydown', event => {
-    if (event.key === 'Enter') send();
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      send();
+    }
   });
 }
+
+  
 
 // Включение и выключение озвучивания
 if (voiceToggle) {
