@@ -424,6 +424,7 @@ function updateAffinity(message, reply) {
 loadAffinity();
 
 // Отправка сообщения
+
 async function send() {
   if (!input || !messages || !sendButton) return;
 
@@ -443,23 +444,62 @@ async function send() {
 
   messages.appendChild(waiting);
 
-requestAnimationFrame(() => {
-  fitChatToLastMessage();
-  messages.scrollTop = messages.scrollHeight;
-});
+  requestAnimationFrame(() => {
+    fitChatToLastMessage();
+    messages.scrollTop = messages.scrollHeight;
+  });
 
-    try {
-    // Отдельная команда генерации изображения
-    if (message.toLowerCase().startsWith('/image ')) {
-      const prompt = message.slice(7).trim();
+  try {
+    // ОПРЕДЕЛЕНИЕ ПРОСЬБЫ СОЗДАТЬ ИЗОБРАЖЕНИЕ
 
-      if (!prompt) {
-        throw new Error('Напиши описание изображения после /image');
+    const explicitImageCommand = /^\/image(?:\s|$)/i.test(message);
+
+    const imageIntent =
+      explicitImageCommand ||
+      (
+        /(?:картинк|изображен|рисунок|иллюстрац|фото)/i.test(message) &&
+        /(?:созда|сгенерир|нарис|изобраз|можешь|могла бы|мог бы|можно|хочу|сделай|сделать)/i.test(message) &&
+        !/^\s*как\s+(?:мне\s+)?(?:создать|сгенерировать|нарисовать)/i.test(message)
+      );
+
+    if (imageIntent) {
+      let prompt = message;
+
+      if (explicitImageCommand) {
+        prompt = message.replace(/^\/image\s*/i, '');
+      } else {
+        prompt = prompt
+          .replace(/^(?:а\s*)?(?:ты\s*)?(?:можешь|могла бы|мог бы|можно ли|можно)\s*/i, '')
+          .replace(/^(?:я\s+)?(?:хочу|хотел(?:а)?\s+бы|мне\s+нужна)\s*/i, '')
+          .replace(/^(?:пожалуйста\s*)?(?:создай|создать|сгенерируй|сгенерировать|нарисуй|нарисовать|изобрази|изобразить|сделай|сделать)\s*/i, '')
+          .replace(/^мне\s*/i, '')
+          .replace(/^(?:картинку|изображение|рисунок|иллюстрацию|фото)\s*(?:с\s*)?/i, '');
       }
+
+      prompt = prompt
+        .replace(/^[\s,.:;!?—-]+/, '')
+        .replace(/[\s,.:;!?—-]+$/, '')
+        .trim();
+
+      // Если пользователь только спрашивает о возможности
+      if (!prompt) {
+        waiting.remove();
+        add(
+          'Конечно! 💙 Я умею создавать картинки. Опиши, что хочешь увидеть, и я нарисую это для тебя!',
+          'hikari'
+        );
+        return;
+      }
+
+      // Отправляем запрос непосредственно в Cloudflare AI
+
+      waiting.textContent = 'Хикари рисует для тебя… 🎨';
 
       const response = await fetch(WORKER_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json'
+        },
         body: JSON.stringify({
           action: 'generate_image',
           prompt,
@@ -470,7 +510,9 @@ requestAnimationFrame(() => {
       const data = await readResponse(response);
 
       if (!response.ok) {
-        throw new Error(data.error || 'Не удалось создать изображение');
+        throw new Error(
+          data.error || 'Не удалось создать изображение'
+        );
       }
 
       if (!data.image) {
@@ -479,13 +521,17 @@ requestAnimationFrame(() => {
 
       waiting.remove();
       addGeneratedImage(data.image, data.remainingImages);
+
       return;
     }
 
-    // Обычное сообщение Хикари
+    // ОБЫЧНОЕ ОБЩЕНИЕ С ХИКАРИ
+
     const response = await fetch(WORKER_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json'
+      },
       body: JSON.stringify({
         message,
         userId: hikariUserId,
@@ -496,7 +542,9 @@ requestAnimationFrame(() => {
     const data = await readResponse(response);
 
     if (!response.ok) {
-      throw new Error(data.error || data.message || 'Ошибка соединения');
+      throw new Error(
+        data.error || data.message || 'Ошибка соединения'
+      );
     }
 
     const reply = data.reply ||
@@ -519,15 +567,17 @@ requestAnimationFrame(() => {
       fitChatToLastMessage();
     });
 
-    if (voiceEnabled) speakReply(lastReply);
+    if (voiceEnabled) {
+      speakReply(lastReply);
+    }
 
     scrollLastMessageToStart();
 
   } catch (error) {
-    waiting.textContent =
-      'Ой, не получилось связаться с моим ИИ 😿 Попробуй ещё раз чуть позже.';
-
     console.error('Hikari AI error:', error);
+
+    waiting.textContent =
+      error.message || 'Ой, что-то пошло не так 😿';
 
   } finally {
     busy = false;
@@ -535,6 +585,7 @@ requestAnimationFrame(() => {
     input.focus();
   }
 }
+
 
 if (sendButton) {
   sendButton.addEventListener('click', send);
