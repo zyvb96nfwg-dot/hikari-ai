@@ -444,7 +444,7 @@ requestAnimationFrame(() => {
 
 if (voiceEnabled) speakReply(lastReply);
 
-messages.scrollTop = messages.scrollHeight;
+scrollLastMessageToStart();
   } catch (error) {
     waiting.textContent =
       'Ой, не получилось связаться с моим ИИ 😿 Попробуй ещё раз чуть позже.';
@@ -1083,7 +1083,7 @@ function fitChatToLastMessage() {
 
   chatPanel.classList.add('is-resized');
 
-  messages.scrollTop = messages.scrollHeight;
+  scrollLastMessageToStart();
 }
 
 if (chatPanel) {
