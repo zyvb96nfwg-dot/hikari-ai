@@ -1,7 +1,11 @@
 
 const input = document.getElementById('message');
 const messages = document.getElementById('messages');
-const sendButton = document.getElementById('send');
+const attachButton = document.getElementById('attachButton');
+const fileInput = document.getElementById('fileInput');
+
+let selectedImage = null;
+let selectedImageName = '';
 
 const WORKER_URL = 'https://steep-sun-bcad.699yzftv9w.workers.dev';
 
@@ -423,33 +427,160 @@ function updateAffinity(message, reply) {
 
 loadAffinity();
 
-// Отправка сообщения
+// Прикрепление изображения
+if (attachButton && fileInput) {
+  attachButton.addEventListener('click', () => {
+    fileInput.click();
+  });
 
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      alert('Пока можно прикреплять только изображения.');
+      fileInput.value = '';
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Изображение слишком большое. Максимум 5 МБ.');
+      fileInput.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      selectedImage = reader.result;
+      selectedImageName = file.name;
+
+      attachButton.textContent = '✓';
+      attachButton.classList.add('active');
+    };
+
+    reader.onerror = () => {
+      alert('Не удалось прочитать изображение.');
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
+
+// Показ изображения в сообщении
+function addUserImage(imageData) {
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble user';
+
+  const image = document.createElement('img');
+  image.src = imageData;
+  image.alt = 'Прикреплённое изображение';
+  image.className = 'attached-preview';
+
+  bubble.appendChild(image);
+  messages.appendChild(bubble);
+  requestAnimationFrame(scrollLastMessageToStart);
+}
+
+// Отправка сообщения
 async function send() {
-  if (!input || !messages || !sendButton) return;
+  if (!input || !messages) return;
 
   const message = input.value.trim();
+  const image = selectedImage;
 
-  if (!message || busy) return;
+  if ((!message && !image) || busy) return;
 
-  add(message, 'user');
+  if (message) add(message, 'user');
+  if (image) addUserImage(image);
+
   input.value = '';
+  selectedImage = null;
+  selectedImageName = '';
+
+  if (fileInput) fileInput.value = '';
+
+  if (attachButton) {
+    attachButton.textContent = '＋';
+    attachButton.classList.remove('active');
+  }
 
   busy = true;
-  sendButton.disabled = true;
 
   const waiting = document.createElement('p');
   waiting.className = 'bubble hikari';
-  waiting.textContent = 'Хикари думает… 💭';
+  waiting.textContent = image
+    ? 'Хикари рассматривает изображение… 👀'
+    : 'Хикари думает… 💭';
 
   messages.appendChild(waiting);
 
-  requestAnimationFrame(() => {
-    fitChatToLastMessage();
-    messages.scrollTop = messages.scrollHeight;
-  });
-
   try {
+    const response = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        message: message || 'Посмотри на это изображение и расскажи, что видишь.',
+        image,
+        userId: hikariUserId,
+        localDateTime: getLocalDateTime()
+      })
+    });
+
+    const data = await readResponse(response);
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Ошибка соединения');
+    }
+
+    const reply = data.reply ||
+      data.response ||
+      data.choices?.[0]?.message?.content;
+
+    if (!reply) {
+      throw new Error('ИИ вернул пустой ответ');
+    }
+
+    lastReply = String(reply).trim();
+
+    updateHikariEmotion(message, lastReply);
+    updateAffinity(message, lastReply);
+
+    waiting.remove();
+    add(lastReply, 'hikari');
+
+    requestAnimationFrame(() => {
+      fitChatToLastMessage();
+    });
+
+    if (voiceEnabled) speakReply(lastReply);
+
+  } catch (error) {
+    console.error('Hikari AI error:', error);
+    waiting.textContent =
+      error.message || 'Что-то пошло не так 😿';
+
+  } finally {
+    busy = false;
+    input.focus();
+  }
+}
+
+// Отправка по Enter
+if (input) {
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      send();
+    }
+  });
+}
+  
+
+  
     // ОПРЕДЕЛЕНИЕ ПРОСЬБЫ СОЗДАТЬ ИЗОБРАЖЕНИЕ
 
     const explicitImageCommand = /^\/image(?:\s|$)/i.test(message);
