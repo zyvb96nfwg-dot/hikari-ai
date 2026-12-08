@@ -274,34 +274,44 @@
           </p>
         </div>
 
-        <!-- Поле ввода и кнопки -->
-        <div class="controls">
-          <input
-            id="message"
-            type="text"
-            placeholder="Напиши Хикари..."
-            autocomplete="off"
-          >
+        
+         <!-- Поле ввода и кнопки -->
+<div class="controls">
+  <input
+    id="fileInput"
+    type="file"
+    accept="image/*"
+    hidden
+  >
 
-          <button id="send" type="button" aria-label="Отправить">
-            ➤
-          </button>
+  <button
+    id="attachButton"
+    type="button"
+    aria-label="Прикрепить изображение"
+  >＋</button>
 
-          <button
-            id="voiceToggle"
-            type="button"
-            aria-label="Озвучивание ответов"
-            aria-pressed="false"
-          >🔊</button>
+  <input
+    id="message"
+    type="text"
+    placeholder="Напиши Хикари..."
+    autocomplete="off"
+  >
 
-          <button
-            id="listenToggle"
-            type="button"
-            aria-label="Голосовой ввод"
-            aria-pressed="false"
-          >🎙️</button>
-        </div>
-      </div>
+  <button
+    id="voiceToggle"
+    type="button"
+    aria-label="Озвучивание ответов"
+    aria-pressed="false"
+  >🔊</button>
+
+  <button
+    id="listenToggle"
+    type="button"
+    aria-label="Голосовой ввод"
+    aria-pressed="false"
+  >🎙️</button>
+</div>
+
 
     </section>
   </main>
