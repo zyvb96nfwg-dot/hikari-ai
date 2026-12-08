@@ -238,7 +238,7 @@ async function readResponse(response) {
 }
 
 // Отображение сгенерированного изображения
-function addGeneratedImage(imageData, remainingImages) {
+function addGeneratedImage(imageData, remainingImages, captionText = 'Готово! Вот что получилось ✨') {
   if (!messages) return;
 
   if (
@@ -252,7 +252,7 @@ function addGeneratedImage(imageData, remainingImages) {
   bubble.className = 'bubble hikari';
 
   const caption = document.createElement('div');
-  caption.textContent = 'Готово! Вот что получилось ✨';
+  caption.textContent = captionText;
 
   const image = document.createElement('img');
   image.src = imageData;
