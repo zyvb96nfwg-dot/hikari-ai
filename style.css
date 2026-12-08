@@ -34,13 +34,16 @@ body {
 .stage {
   overflow: hidden;
   background-image: url("images/room-background.PNG");
-  background-size: cover;
+  background-size: 100% 100%;
   background-position: center center;
   background-repeat: no-repeat;
 }
 
 .stage.day {
   background-image: url("images/room-background_day.PNG");
+  background-size: 100% 100%;
+  background-position: center center;
+  background-repeat: no-repeat;
 }
 
 /* Хикари на фоне комнаты */
