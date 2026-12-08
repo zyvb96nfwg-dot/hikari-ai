@@ -218,8 +218,8 @@ codeElement.innerHTML = escapedCode.replace(
 
     messages.appendChild(p);
 
-  requestAnimationFrame(() => {
-    messages.scrollTop = messages.scrollHeight;
+    requestAnimationFrame(() => {
+    scrollLastMessageToStart();
   });
 }
 // Безопасное чтение ответа сервера
@@ -1031,6 +1031,18 @@ setInterval(updateRoomBackground, 60000);
 // Сворачивание и разворачивание чата
 const chatPanel = document.querySelector('.chat');
 const resizeHandle = document.querySelector('.chat-resize-handle');
+
+// Показываем последнее сообщение с самого начала
+function scrollLastMessageToStart() {
+  if (!messages) return;
+
+  const lastMessage = messages.lastElementChild;
+  if (!lastMessage) return;
+
+  messages.scrollTop +=
+    lastMessage.getBoundingClientRect().top -
+    messages.getBoundingClientRect().top;
+}
 
 // Подгонка высоты под последнее сообщение
 function fitChatToLastMessage() {
