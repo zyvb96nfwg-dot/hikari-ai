@@ -1030,6 +1030,7 @@ setInterval(updateRoomBackground, 60000);
 
 // Сворачивание и разворачивание чата
 const chatPanel = document.querySelector('.chat');
+let chatManuallyResized = false;
 const resizeHandle = document.querySelector('.chat-resize-handle');
 
 // Показываем последнее сообщение с самого начала
@@ -1048,6 +1049,7 @@ function scrollLastMessageToStart() {
 function fitChatToLastMessage() {
   if (!chatPanel || !messages) return;
   if (chatPanel.classList.contains('collapsed')) return;
+  if (chatManuallyResized) return;
 
   const lastMessage = messages.lastElementChild;
   const controls = chatPanel.querySelector('.controls');
@@ -1100,6 +1102,7 @@ if (chatPanel) {
 
     chatPanel.style.height = '';
     chatPanel.classList.remove('is-resized');
+    chatManuallyResized = false;
     chatPanel.classList.add('collapsed');
   });
 
@@ -1136,6 +1139,7 @@ if (chatPanel && resizeHandle) {
     if (chatPanel.classList.contains('collapsed')) return;
 
     event.preventDefault();
+    chatManuallyResized = true;
 
     activePointer = event.pointerId;
     startY = event.clientY;
