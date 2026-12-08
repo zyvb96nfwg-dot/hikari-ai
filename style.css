@@ -31,17 +31,18 @@ body {
   padding: 0;
 }
 
+
 .stage {
   overflow: hidden;
   background-image: url("images/room-background.PNG");
-  background-size: 100% 100%;
+  background-size: auto 100%;
   background-position: center center;
   background-repeat: no-repeat;
 }
 
 .stage.day {
   background-image: url("images/room-background_day.PNG");
-  background-size: 100% 100%;
+  background-size: auto 100%;
   background-position: center center;
   background-repeat: no-repeat;
 }
