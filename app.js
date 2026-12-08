@@ -233,6 +233,49 @@ async function readResponse(response) {
   }
 }
 
+// Отображение сгенерированного изображения
+function addGeneratedImage(imageData, remainingImages) {
+  if (!messages) return;
+
+  if (
+    typeof imageData !== 'string' ||
+    !/^data:image\/(jpeg|png|webp);base64,/.test(imageData)
+  ) {
+    throw new Error('Сервер вернул изображение в неизвестном формате');
+  }
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble hikari';
+
+  const caption = document.createElement('div');
+  caption.textContent = 'Готово! Вот что получилось ✨';
+
+  const image = document.createElement('img');
+  image.src = imageData;
+  image.alt = 'Изображение, созданное Хикари';
+  image.loading = 'lazy';
+  image.style.display = 'block';
+  image.style.width = '100%';
+  image.style.maxWidth = '420px';
+  image.style.height = 'auto';
+  image.style.marginTop = '10px';
+  image.style.borderRadius = '12px';
+
+  bubble.append(caption, image);
+
+  if (Number.isFinite(Number(remainingImages))) {
+    const info = document.createElement('div');
+    info.textContent = 'Осталось генераций сегодня: ' + remainingImages;
+    info.style.marginTop = '8px';
+    info.style.fontSize = '12px';
+    info.style.opacity = '0.7';
+    bubble.appendChild(info);
+  }
+
+  messages.appendChild(bubble);
+  requestAnimationFrame(scrollLastMessageToStart);
+}
+
 // Проверка запланированных событий
 async function checkHikariEvents() {
   try {
@@ -405,7 +448,41 @@ requestAnimationFrame(() => {
   messages.scrollTop = messages.scrollHeight;
 });
 
-  try {
+    try {
+    // Отдельная команда генерации изображения
+    if (message.toLowerCase().startsWith('/image ')) {
+      const prompt = message.slice(7).trim();
+
+      if (!prompt) {
+        throw new Error('Напиши описание изображения после /image');
+      }
+
+      const response = await fetch(WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'generate_image',
+          prompt,
+          userId: hikariUserId
+        })
+      });
+
+      const data = await readResponse(response);
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Не удалось создать изображение');
+      }
+
+      if (!data.image) {
+        throw new Error('Сервер не вернул изображение');
+      }
+
+      waiting.remove();
+      addGeneratedImage(data.image, data.remainingImages);
+      return;
+    }
+
+    // Обычное сообщение Хикари
     const response = await fetch(WORKER_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -436,15 +513,16 @@ requestAnimationFrame(() => {
     updateAffinity(message, lastReply);
 
     waiting.remove();
-add(lastReply, 'hikari');
+    add(lastReply, 'hikari');
 
-requestAnimationFrame(() => {
-  fitChatToLastMessage();
-});
+    requestAnimationFrame(() => {
+      fitChatToLastMessage();
+    });
 
-if (voiceEnabled) speakReply(lastReply);
+    if (voiceEnabled) speakReply(lastReply);
 
-scrollLastMessageToStart();
+    scrollLastMessageToStart();
+
   } catch (error) {
     waiting.textContent =
       'Ой, не получилось связаться с моим ИИ 😿 Попробуй ещё раз чуть позже.';
