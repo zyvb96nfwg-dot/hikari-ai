@@ -46,8 +46,9 @@ const hikariUserId = getHikariUserId();
 
 // Локальное хранилище Хикари — только этот браузер и устройство
 const HIKARI_DB_NAME = 'HikariLocalData';
-const HIKARI_DB_VERSION = 1;
+const HIKARI_DB_VERSION = 2;
 let hikariDBPromise = null;
+
 
 function openHikariDB() {
   if (hikariDBPromise) return hikariDBPromise;
@@ -63,6 +64,7 @@ function openHikariDB() {
     request.onupgradeneeded = () => {
       const db = request.result;
 
+      // Существующее хранилище изображений и фрагментов кода
       if (!db.objectStoreNames.contains('artifacts')) {
         const store = db.createObjectStore('artifacts', {
           keyPath: 'id'
@@ -71,9 +73,45 @@ function openHikariDB() {
         store.createIndex('type', 'type', { unique: false });
         store.createIndex('createdAt', 'createdAt', { unique: false });
       }
+
+      // Полноценные проекты
+      if (!db.objectStoreNames.contains('projects')) {
+        const projects = db.createObjectStore('projects', {
+          keyPath: 'id'
+        });
+
+        projects.createIndex('updatedAt', 'updatedAt', {
+          unique: false
+        });
+      }
+
+      // История версий проектов
+      if (!db.objectStoreNames.contains('versions')) {
+        const versions = db.createObjectStore('versions', {
+          keyPath: 'id'
+        });
+
+        versions.createIndex('projectId', 'projectId', {
+          unique: false
+        });
+
+        versions.createIndex('createdAt', 'createdAt', {
+          unique: false
+        });
+      }
     };
 
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      const db = request.result;
+
+      db.onversionchange = () => {
+        db.close();
+        hikariDBPromise = null;
+      };
+
+      resolve(db);
+    };
+
     request.onerror = () => {
       hikariDBPromise = null;
       reject(request.error);
@@ -82,6 +120,7 @@ function openHikariDB() {
 
   return hikariDBPromise;
 }
+
 
 // Сохранение изображения или кода
 async function saveLocalArtifact(artifact) {
@@ -135,6 +174,424 @@ async function getLatestLocalArtifact(type) {
     return null;
   }
 }
+
+
+// ==========================================
+// ЛОКАЛЬНЫЕ ПРОЕКТЫ ХИКАРИ
+// ==========================================
+
+const HIKARI_CURRENT_PROJECT_KEY = 'hikariCurrentProjectId';
+
+const HIKARI_MAX_PROJECT_FILES = 20;
+const HIKARI_MAX_PROJECT_FILE_SIZE = 15000;
+const HIKARI_MAX_PROJECT_TOTAL_SIZE = 50000;
+
+function makeLocalId(prefix = 'hikari') {
+  return prefix + '-' + (
+    typeof crypto !== 'undefined' && crypto.randomUUID
+      ? crypto.randomUUID()
+      : Date.now().toString(36) + '-' +
+        Math.random().toString(36).slice(2)
+  );
+}
+
+function normalizeProjectPath(path) {
+  let result = String(path || '')
+    .replace(/\\/g, '/')
+    .replace(/^\/+/, '')
+    .trim();
+
+  const parts = result.split('/').filter(Boolean);
+
+  if (
+    !result ||
+    result.length > 200 ||
+    parts.some(part => part === '.' || part === '..')
+  ) {
+    throw new Error('Недопустимый путь к файлу проекта: ' + path);
+  }
+
+  return parts.join('/');
+}
+
+function languageExtension(language) {
+  const map = {
+    javascript: 'js',
+    js: 'js',
+    typescript: 'ts',
+    ts: 'ts',
+    python: 'py',
+    py: 'py',
+    html: 'html',
+    css: 'css',
+    json: 'json',
+    java: 'java',
+    c: 'c',
+    cpp: 'cpp',
+    csharp: 'cs',
+    csharp: 'cs',
+    php: 'php',
+    ruby: 'rb',
+    go: 'go',
+    rust: 'rs',
+    swift: 'swift',
+    kotlin: 'kt',
+    sql: 'sql',
+    bash: 'sh',
+    shell: 'sh',
+    yaml: 'yml',
+    xml: 'xml'
+  };
+
+  return map[String(language || '').toLowerCase()] || 'txt';
+}
+
+async function getLocalProjects() {
+  const db = await openHikariDB();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction('projects', 'readonly');
+    const request = transaction.objectStore('projects').getAll();
+
+    request.onsuccess = () => {
+      resolve(
+        (request.result || [])
+          .sort((a, b) => b.updatedAt - a.updatedAt)
+      );
+    };
+
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function getCurrentLocalProject() {
+  try {
+    const projectId = localStorage.getItem(HIKARI_CURRENT_PROJECT_KEY);
+
+    if (projectId) {
+      const db = await openHikariDB();
+
+      const project = await new Promise((resolve, reject) => {
+        const transaction = db.transaction('projects', 'readonly');
+        const request = transaction.objectStore('projects').get(projectId);
+
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error);
+      });
+
+      if (project) return project;
+    }
+
+    const projects = await getLocalProjects();
+    const latest = projects[0] || null;
+
+    if (latest) {
+      localStorage.setItem(HIKARI_CURRENT_PROJECT_KEY, latest.id);
+    }
+
+    return latest;
+  } catch (error) {
+    console.error('Ошибка загрузки проекта:', error);
+    return null;
+  }
+}
+
+async function saveLocalProject(project, requestText = '') {
+  const files = (project.files || []).map(file => ({
+    path: normalizeProjectPath(file.path),
+    language: String(file.language || 'text'),
+    content: String(file.content || '')
+  }));
+
+  if (files.length > HIKARI_MAX_PROJECT_FILES) {
+    throw new Error('В проекте слишком много файлов.');
+  }
+
+  let totalSize = 0;
+  const paths = new Set();
+
+  for (const file of files) {
+    if (file.content.length > HIKARI_MAX_PROJECT_FILE_SIZE) {
+      throw new Error('Файл слишком большой: ' + file.path);
+    }
+
+    totalSize += file.content.length;
+
+    if (paths.has(file.path)) {
+      throw new Error('Повторяется путь файла: ' + file.path);
+    }
+
+    paths.add(file.path);
+  }
+
+  if (totalSize > HIKARI_MAX_PROJECT_TOTAL_SIZE) {
+    throw new Error('Общий размер проекта превышает допустимый лимит.');
+  }
+
+  const db = await openHikariDB();
+  const now = Date.now();
+
+  const record = {
+    id: project.id || makeLocalId('project'),
+    name: String(project.name || 'Новый проект'),
+    activeFile: project.activeFile || files[0]?.path || '',
+    files,
+    createdAt: project.createdAt || now,
+    updatedAt: now
+  };
+
+  await new Promise((resolve, reject) => {
+    const transaction = db.transaction(
+      ['projects', 'versions'],
+      'readwrite'
+    );
+
+    const projectsStore = transaction.objectStore('projects');
+    const versionsStore = transaction.objectStore('versions');
+
+    projectsStore.put(record);
+
+    versionsStore.add({
+      id: makeLocalId('version'),
+      projectId: record.id,
+      name: record.name,
+      files: JSON.parse(JSON.stringify(files)),
+      requestText: String(requestText || '').slice(0, 2000),
+      createdAt: now
+    });
+
+    transaction.oncomplete = resolve;
+    transaction.onerror = () => reject(transaction.error);
+    transaction.onabort = () => reject(transaction.error);
+  });
+
+  try {
+    localStorage.setItem(HIKARI_CURRENT_PROJECT_KEY, record.id);
+  } catch (error) {
+    console.warn('Не удалось выбрать текущий проект:', error);
+  }
+
+  return record;
+}
+
+async function getProjectVersions(projectId) {
+  const db = await openHikariDB();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction('versions', 'readonly');
+    const index = transaction.objectStore('versions').index('projectId');
+    const request = index.getAll(projectId);
+
+    request.onsuccess = () => {
+      resolve(
+        (request.result || [])
+          .sort((a, b) => b.createdAt - a.createdAt)
+      );
+    };
+
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function restoreProjectVersion(versionId) {
+  const db = await openHikariDB();
+
+  const version = await new Promise((resolve, reject) => {
+    const transaction = db.transaction('versions', 'readonly');
+    const request = transaction.objectStore('versions').get(versionId);
+
+    request.onsuccess = () => resolve(request.result || null);
+    request.onerror = () => reject(request.error);
+  });
+
+  if (!version) {
+    throw new Error('Версия проекта не найдена.');
+  }
+
+  return saveLocalProject({
+    id: version.projectId,
+    name: version.name,
+    files: version.files
+  }, 'Восстановление версии');
+}
+
+function buildLocalProjectContext(project) {
+  if (!project || !Array.isArray(project.files)) return null;
+
+  return {
+    name: project.name,
+    activeFile: project.activeFile,
+    files: project.files.map(file => ({
+      path: file.path,
+      language: file.language,
+      content: file.content
+    }))
+  };
+}
+
+
+// ==========================================
+// ОПРЕДЕЛЕНИЕ РАБОТЫ С ПРОЕКТАМИ
+// ==========================================
+
+function isProjectWorkRequest(message, hasProject = false) {
+  const text = String(message || '').trim().toLowerCase();
+
+  if (!text) return false;
+
+  // Если пользователь только просит объяснить код,
+  // не запускаем автоматическое изменение проекта.
+  if (
+    /^(?:объясни|объясните|расскажи|расскажите|что делает|как работает|почему работает|почему не работает)\b/i.test(text) &&
+    !/(?:исправь|исправить|измени|изменить|добавь|добавить|удали|удалить|перепиши|переписать|создай|создать|реализуй|реализовать)/i.test(text)
+  ) {
+    return false;
+  }
+
+  // Прямые команды работы с кодом или проектом
+  const explicitWork =
+    /(?:напиши|написать|создай|создать|разработай|разработать|добавь|добавить|измени|изменить|удали|удалить|исправь|исправить|почини|починить|перепиши|переписать|реализуй|реализовать|рефакторинг|доработай|доработать|продолжи|продолжить|подключи|подключить|обнови|обновить|замени|заменить|восстанови|восстановить)/i.test(text);
+
+  const mentionsProject =
+    /(?:код|программ|скрипт|файл|проект|сайт|приложени|функци|класс|компонент|интерфейс|backend|frontend|api|worker|html|css|javascript|python|java|typescript|php|rust|go)\b/i.test(text);
+
+  // Краткие продолжения: «добавь это», «исправь здесь» и т. п.
+  const shortContinuation =
+    hasProject &&
+    /^(?:а\s*)?(?:теперь\s*)?(?:добавь|измени|удали|исправь|почини|продолжи|подключи|замени|обнови|сделай|перепиши|доработай)\b/i.test(text);
+
+  return (
+    (explicitWork && mentionsProject) ||
+    shortContinuation
+  );
+}
+
+// ==========================================
+// РАЗБОР ФАЙЛОВ ИЗ ОТВЕТА ХИКАРИ
+// ==========================================
+
+function extractProjectFiles(reply, existingProject = null) {
+  const text = String(reply || '');
+  const files = [];
+  const usedPaths = new Set();
+
+  // Формат с явным именем файла:
+  // ### Файл: src/app.js
+  // ```javascript
+  // ...
+  // ```
+  const namedFileRegex =
+    /###\s*Файл:\s*([^\n]+)\s*\n\s*```([^\n]*)\n([\s\S]*?)```/gi;
+
+  let match;
+
+  while ((match = namedFileRegex.exec(text)) !== null) {
+    try {
+      const path = normalizeProjectPath(match[1].trim());
+      if (usedPaths.has(path)) continue;
+
+      usedPaths.add(path);
+
+      files.push({
+        path,
+        language: match[2].trim() || 'text',
+        content: match[3].replace(/\n$/, '')
+      });
+    } catch (error) {
+      console.warn('Пропущен файл проекта:', error);
+    }
+  }
+
+  // Если Хикари не указала имена файлов,
+  // сохраняем найденные блоки кода под понятными именами.
+  if (!files.length) {
+    const codeRegex = /```([\w+#.-]*)\s*\n?([\s\S]*?)```/g;
+
+    while ((match = codeRegex.exec(text)) !== null) {
+      const language = match[1] || 'text';
+      const extension = languageExtension(language);
+
+      let path = files.length === 0
+        ? 'main.' + extension
+        : 'file-' + (files.length + 1) + '.' + extension;
+
+      while (usedPaths.has(path)) {
+        path = 'file-' + (files.length + 1) + '.' + extension;
+      }
+
+      usedPaths.add(path);
+
+      files.push({
+        path,
+        language,
+        content: match[2].replace(/\n$/, '')
+      });
+    }
+  }
+
+  if (!files.length) return null;
+
+  // Объединяем новые файлы с существующими.
+  // Если путь совпадает, новая версия заменяет старую.
+  const merged = new Map();
+
+  if (existingProject && Array.isArray(existingProject.files)) {
+    for (const file of existingProject.files) {
+      merged.set(file.path, file);
+    }
+  }
+
+  for (const file of files) {
+    merged.set(file.path, file);
+  }
+
+  return Array.from(merged.values()).slice(
+    0,
+    HIKARI_MAX_PROJECT_FILES
+  );
+}
+
+// Сохраняем проект после ответа Хикари
+async function persistAssistantProjectFiles(reply, requestText) {
+  try {
+    const currentProject = await getCurrentLocalProject();
+
+    if (!isProjectWorkRequest(requestText, Boolean(currentProject))) {
+      return null;
+    }
+
+    const files = extractProjectFiles(reply, currentProject);
+
+    if (!files) return null;
+
+    // Не создаём новую версию, если файлы не изменились.
+    const oldFiles = currentProject?.files || [];
+
+    const unchanged =
+      oldFiles.length === files.length &&
+      oldFiles.every(oldFile => {
+        const updated = files.find(file => file.path === oldFile.path);
+
+        return updated &&
+          updated.content === oldFile.content &&
+          updated.language === oldFile.language;
+      });
+
+    if (unchanged) return currentProject;
+
+    return await saveLocalProject({
+      id: currentProject?.id || makeLocalId('project'),
+      name: currentProject?.name || 'Проект Хикари',
+      activeFile: files[0]?.path || '',
+      files
+    }, requestText);
+
+  } catch (error) {
+    console.error('Не удалось сохранить проект Хикари:', error);
+    return null;
+  }
+}
+
 
 // Местная дата и время
 function getLocalDateTime() {
@@ -813,9 +1270,26 @@ userId: hikariUserId
       return;
     }
 
+    
     // Обычное сообщение или изображение для анализа
-// При необходимости подставляем предыдущий сохранённый код
-let outgoingMessage = message;
+
+    // Загружаем активный проект с этого устройства
+    let currentProject = null;
+    let projectContext = null;
+
+    try {
+      currentProject = await getCurrentLocalProject();
+
+      if (isProjectWorkRequest(message, Boolean(currentProject))) {
+        projectContext = buildLocalProjectContext(currentProject);
+      }
+    } catch (error) {
+      console.warn('Не удалось подготовить контекст проекта:', error);
+    }
+
+    // При необходимости подставляем предыдущий сохранённый код
+    let outgoingMessage = message;
+
 
 const asksPreviousCode =
   /(?:предыдущ|прошл|последн|сохраненн).{0,35}код|код.{0,35}(?:предыдущ|прошл|последн)|продолжи.{0,20}код|вернись к.{0,20}коду/i.test(message);
@@ -839,12 +1313,15 @@ if (asksPreviousCode) {
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        message: outgoingMessage || 'Посмотри на это изображение и расскажи, что на нём изображено.',
-        image: image || null,
-        userId: hikariUserId,
-        localDateTime: getLocalDateTime()
-      })
+      
+body: JSON.stringify({
+  message: outgoingMessage || 'Посмотри на это изображение и расскажи, что на нём изображено.',
+  image: image || null,
+  userId: hikariUserId,
+  localDateTime: getLocalDateTime(),
+  projectContext: projectContext
+})
+
     });
 
     const data = await readResponse(response);
@@ -868,6 +1345,8 @@ if (asksPreviousCode) {
 
     waiting.remove();
     add(lastReply, 'hikari');
+        // Сохраняем обновлённые файлы проекта на этом устройстве
+    await persistAssistantProjectFiles(lastReply, message);
 
     requestAnimationFrame(() => {
       fitChatToLastMessage();
