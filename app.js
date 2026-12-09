@@ -1275,8 +1275,8 @@ if (newImageRequest && !selectedImage) {
 // Для редактирования без нового вложения выбираем сохранённое изображение
 else if (!selectedImage && editRequest && !imageQuestion) {
   baseImage = originalImageRequest
-    ? await getOriginalImage()
-    : await getWorkingImage();
+  ? await getOriginalImage()
+  : await getWorkingImage() || await getOriginalImage();
 
   image = baseImage?.data || null;
 }
