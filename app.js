@@ -862,10 +862,9 @@ async function addGeneratedImage(
   }
 
   // Сохраняем новую версию отдельно, не перезаписывая предыдущую
-  const originalId =
-    options.originalId ||
-    localStorage.getItem(HIKARI_ORIGINAL_IMAGE_KEY) ||
-    null;
+  const originalId = Object.prototype.hasOwnProperty.call(options, 'originalId')
+  ? options.originalId
+  : localStorage.getItem(HIKARI_ORIGINAL_IMAGE_KEY) || null;
 
   const savedImage = await saveLocalArtifact({
     type: 'image',
@@ -1410,6 +1409,22 @@ const parentImage =
 await addGeneratedImage(
   data.image,
   data.remainingImages,
+  'Готово! Вот новое изображение ✨',
+  {
+    source: 'generated',
+    parentId: null,
+    originalId: null,
+    requestText: message
+  }
+);
+  'Готово! Вот новое изображение ✨',
+  {
+    source: 'generated',
+    parentId: null,
+    originalId: null,
+    requestText: message
+  }
+);
   'Готово! Я изменила изображение по твоей просьбе ✨',
   {
     source: 'edited',
