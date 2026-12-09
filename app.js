@@ -308,7 +308,6 @@ function languageExtension(language) {
     c: 'c',
     cpp: 'cpp',
     csharp: 'cs',
-    csharp: 'cs',
     php: 'php',
     ruby: 'rb',
     go: 'go',
