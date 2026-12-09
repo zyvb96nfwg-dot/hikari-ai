@@ -1335,12 +1335,25 @@ userId: hikariUserId
       }
 
       waiting.remove();
-      addGeneratedImage(
-        data.image,
-        data.remainingImages,
-        'Готово! Я изменила изображение по твоей просьбе ✨'
-      );
-      return;
+
+const parentImage =
+  baseImage ||
+  await getWorkingImage() ||
+  await getOriginalImage();
+
+await addGeneratedImage(
+  data.image,
+  data.remainingImages,
+  'Готово! Я изменила изображение по твоей просьбе ✨',
+  {
+    source: 'edited',
+    parentId: parentImage?.id || null,
+    originalId: parentImage?.originalId || parentImage?.id || null,
+    requestText: message
+  }
+);
+
+return;
     }
 
 
@@ -1393,9 +1406,21 @@ userId: hikariUserId
         throw new Error(data.error || 'Не удалось создать изображение');
       }
 
-      if (!data.image) {
-        throw new Error('Сервер не вернул изображение');
-      }
+      waiting.remove();
+
+await addGeneratedImage(
+  data.image,
+  data.remainingImages,
+  'Готово! Вот новое изображение ✨',
+  {
+    source: 'generated',
+    parentId: null,
+    originalId: null,
+    requestText: message
+  }
+);
+
+return;
 
       waiting.remove();
 
