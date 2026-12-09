@@ -596,9 +596,9 @@ const editImageIntent =
         },
         body: JSON.stringify({
           action: 'edit_image',
-          image,
-          prompt: message,
-          userId: hikariUserId
+image: await resizeImageForFlux(image),
+prompt: message,
+userId: hikariUserId
         })
       });
 
