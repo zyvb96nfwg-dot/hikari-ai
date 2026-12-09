@@ -482,6 +482,50 @@ function addUserImage(imageData) {
   messages.appendChild(bubble);
   requestAnimationFrame(scrollLastMessageToStart);
 }
+// Подготовка фотографии для FLUX.2 Klein 4B
+async function resizeImageForFlux(dataUrl) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+
+    img.onload = () => {
+      const maxSize = 511;
+
+      const scale = Math.min(
+        maxSize / img.width,
+        maxSize / img.height,
+        1
+      );
+
+      const canvas = document.createElement('canvas');
+
+      canvas.width = Math.max(1, Math.floor(img.width * scale));
+      canvas.height = Math.max(1, Math.floor(img.height * scale));
+
+      const ctx = canvas.getContext('2d');
+
+      if (!ctx) {
+        reject(new Error('Не удалось обработать изображение'));
+        return;
+      }
+
+      ctx.drawImage(
+        img,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+      );
+
+      resolve(canvas.toDataURL('image/jpeg', 0.9));
+    };
+
+    img.onerror = () => {
+      reject(new Error('Не удалось загрузить изображение'));
+    };
+
+    img.src = dataUrl;
+  });
+}
 // Подготовка изображения для FLUX.2 Klein 4B
 // Модель принимает входные изображения меньше 512 × 512.
 async function resizeImageForFlux(dataUrl) {
