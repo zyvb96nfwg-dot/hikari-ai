@@ -107,18 +107,13 @@ async function loadTokenStats() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-  action: 'edit_image',
-  image: await resizeImageForFlux(image),
-  prompt: message,
-  userId: hikariUserId
-})
+        action: 'get_token_stats',
+        userId: hikariUserId
+      })
+    });
 
     const data = await readResponse(response);
-    
-    if (data.dailyTokens) {
-  renderTokenStats(data.dailyTokens);
-}
-    
+
     if (response.ok && data.dailyTokens) {
       renderTokenStats(data.dailyTokens);
     }
