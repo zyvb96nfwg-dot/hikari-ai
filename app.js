@@ -177,6 +177,61 @@ async function getLatestLocalArtifact(type) {
 
 
 // ==========================================
+// ИСХОДНИК И РАБОЧАЯ ВЕРСИЯ ИЗОБРАЖЕНИЯ
+// ==========================================
+
+const HIKARI_ORIGINAL_IMAGE_KEY = 'hikariOriginalImageId';
+const HIKARI_WORKING_IMAGE_KEY = 'hikariWorkingImageId';
+
+// Получение изображения по его ID
+async function getLocalArtifactById(id) {
+  if (!id) return null;
+
+  try {
+    const db = await openHikariDB();
+
+    return await new Promise((resolve, reject) => {
+      const transaction = db.transaction('artifacts', 'readonly');
+      const request = transaction.objectStore('artifacts').get(id);
+
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error);
+    });
+  } catch (error) {
+    console.error('Не удалось получить изображение:', error);
+    return null;
+  }
+}
+
+// Получение исходной фотографии
+async function getOriginalImage() {
+  const id = localStorage.getItem(HIKARI_ORIGINAL_IMAGE_KEY);
+  return await getLocalArtifactById(id);
+}
+
+// Получение последней рабочей версии
+async function getWorkingImage() {
+  const id = localStorage.getItem(HIKARI_WORKING_IMAGE_KEY);
+  return await getLocalArtifactById(id);
+}
+
+// Назначение нового исходника
+function setOriginalImageId(id) {
+  if (!id) return;
+
+  localStorage.setItem(HIKARI_ORIGINAL_IMAGE_KEY, id);
+  localStorage.setItem(HIKARI_WORKING_IMAGE_KEY, id);
+}
+
+// Назначение новой рабочей версии
+function setWorkingImageId(id) {
+  if (!id) return;
+
+  localStorage.setItem(HIKARI_WORKING_IMAGE_KEY, id);
+}
+
+
+// ==========================================
 // ЛОКАЛЬНЫЕ ПРОЕКТЫ ХИКАРИ
 // ==========================================
 
@@ -1014,17 +1069,23 @@ if (attachButton && fileInput) {
 
     const reader = new FileReader();
 
-    reader.onload = () => {
+    reader.onload = async () => {
   selectedImage = reader.result;
   selectedImageName = file.name;
 
   // Сохраняем загруженное изображение локально
-  saveLocalArtifact({
-    type: 'image',
-    data: reader.result,
-    name: file.name,
-    source: 'uploaded'
-  });
+  const savedImage = await saveLocalArtifact({
+  type: 'image',
+  data: dataUrl,
+  name: file.name,
+  source: 'uploaded',
+  parentId: null,
+  originalId: null
+});
+
+if (savedImage && savedImage.id) {
+  setOriginalImageId(savedImage.id);
+}
 
       attachButton.textContent = '✓';
       attachButton.classList.add('active');
