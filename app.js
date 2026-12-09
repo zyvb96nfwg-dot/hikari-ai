@@ -845,8 +845,13 @@ async function readResponse(response) {
   }
 }
 
-// Отображение сгенерированного изображения
-function addGeneratedImage(imageData, remainingImages, captionText = 'Готово! Вот что получилось ✨') {
+// Отображение и сохранение сгенерированного или отредактированного изображения
+async function addGeneratedImage(
+  imageData,
+  remainingImages,
+  captionText = 'Готово! Вот что получилось ✨',
+  options = {}
+) {
   if (!messages) return;
 
   if (
@@ -856,14 +861,27 @@ function addGeneratedImage(imageData, remainingImages, captionText = 'Готов
     throw new Error('Сервер вернул изображение в неизвестном формате');
   }
 
-// Сохраняем созданное изображение на этом устройстве
-saveLocalArtifact({
-  type: 'image',
-  data: imageData,
-  name: 'Изображение Хикари',
-  source: 'generated',
-  caption: captionText
-});
+  // Сохраняем новую версию отдельно, не перезаписывая предыдущую
+  const originalId =
+    options.originalId ||
+    localStorage.getItem(HIKARI_ORIGINAL_IMAGE_KEY) ||
+    null;
+
+  const savedImage = await saveLocalArtifact({
+    type: 'image',
+    data: imageData,
+    name: 'Изображение Хикари',
+    source: options.source || 'generated',
+    caption: captionText,
+    parentId: options.parentId || null,
+    originalId,
+    requestText: options.requestText || ''
+  });
+
+  // Последняя созданная версия становится рабочей
+  if (savedImage && savedImage.id) {
+    setWorkingImageId(savedImage.id);
+  }
 
   const bubble = document.createElement('div');
   bubble.className = 'bubble hikari';
@@ -886,7 +904,8 @@ saveLocalArtifact({
 
   if (Number.isFinite(Number(remainingImages))) {
     const info = document.createElement('div');
-    info.textContent = 'Осталось генераций сегодня: ' + remainingImages;
+    info.textContent =
+      'Осталось генераций сегодня: ' + remainingImages;
     info.style.marginTop = '8px';
     info.style.fontSize = '12px';
     info.style.opacity = '0.7';
@@ -1076,7 +1095,7 @@ if (attachButton && fileInput) {
   // Сохраняем загруженное изображение локально
   const savedImage = await saveLocalArtifact({
   type: 'image',
-  data: dataUrl,
+  data: reader.result,
   name: file.name,
   source: 'uploaded',
   parentId: null,
@@ -1160,11 +1179,62 @@ async function resizeImageForFlux(dataUrl) {
 
 
 // Отправка сообщения
+
+// ==========================================
+// РАСПОЗНАВАНИЕ ЗАПРОСОВ ОБ ИЗОБРАЖЕНИЯХ
+// ==========================================
+
+// Пользователь хочет создать совершенно новое изображение
+function isNewImageGenerationRequest(message) {
+  return /(?:нарисуй|создай|сгенерируй|сделай картинку|сделай изображение|создать изображение|сгенерировать изображение|\/image)/i.test(message);
+}
+
+// Пользователь хочет изменить существующее изображение
+function isImageEditRequest(message) {
+  return /(?:измени|изменить|поменяй|поменять|переодень|переодеть|отредактируй|редактируй|редактировать|замени|заменить|убери|убрать|добавь|добавить|обрежь|обрезать|измени фон|сделай ярче|сделай темнее|измени цвет)/i.test(message);
+}
+
+// Пользователь хочет вернуться к исходной фотографии
+function isOriginalImageRequest(message) {
+  return /(?:с оригинала|на оригинале|вернись к оригиналу|верни оригинал|исходная фотография|исходное фото|начни заново|с самого начала)/i.test(message);
+}
+
+// Пользователь задаёт вопрос о содержимом изображения
+function isImageQuestion(message) {
+  return /(?:что изображено|что на фото|что на картинке|опиши изображение|опиши фото|какого цвета|прочитай текст|что написано|расскажи об изображении)/i.test(message);
+}
+
 async function send() {
   if (!input || !messages || busy) return;
 
   const message = input.value.trim();
+
 let image = selectedImage;
+let baseImage = null;
+
+const newImageRequest = isNewImageGenerationRequest(message);
+const originalImageRequest = isOriginalImageRequest(message);
+const editRequest = isImageEditRequest(message);
+const imageQuestion = isImageQuestion(message);
+
+// Новая генерация не должна использовать старую фотографию
+if (newImageRequest && !selectedImage) {
+  image = null;
+}
+// Для редактирования без нового вложения выбираем сохранённое изображение
+else if (!selectedImage && editRequest && !imageQuestion) {
+  baseImage = originalImageRequest
+    ? await getOriginalImage()
+    : await getWorkingImage();
+
+  image = baseImage?.data || null;
+}
+
+// Если редактировать нечего — просим загрузить фотографию
+if (editRequest && !image && !newImageRequest) {
+  add('Прикрепи изображение, которое хочешь изменить 💗', 'hikari');
+  return;
+}
 
 if (!message && !image) return;
 
@@ -1234,8 +1304,10 @@ const imageIntent =
 // Определение редактирования прикреплённого изображения
 const editImageIntent =
   Boolean(image) &&
-  /(?:измени|изменить|поменяй|поменять|переодень|переодеть|отредактируй|редактировать|замени|заменить|убери|убрать|добавь|добавить)/i.test(message);
-
+  editRequest &&
+  !newImageRequest &&
+  !imageQuestion;
+  
 // Редактирование прикреплённого изображения
     if (editImageIntent) {
       waiting.textContent = 'Хикари аккуратно редактирует изображение… 🎨';
@@ -1327,8 +1399,27 @@ userId: hikariUserId
       }
 
       waiting.remove();
-      addGeneratedImage(data.image, data.remainingImages);
-      return;
+
+// Определяем изображение, на основе которого выполнялось редактирование
+const parentImage =
+  baseImage ||
+  await getWorkingImage() ||
+  await getOriginalImage();
+
+// Сохраняем новую версию, не затрагивая предыдущие
+await addGeneratedImage(
+  data.image,
+  data.remainingImages,
+  'Готово! Я изменила изображение по твоей просьбе ✨',
+  {
+    source: 'edited',
+    parentId: parentImage?.id || null,
+    originalId: parentImage?.originalId || parentImage?.id || null,
+    requestText: message
+  }
+);
+
+return;
     }
 
     
