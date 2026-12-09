@@ -1185,7 +1185,19 @@ async function resizeImageForFlux(dataUrl) {
 
 // Пользователь хочет создать совершенно новое изображение
 function isNewImageGenerationRequest(message) {
-  return /(?:нарисуй|создай|сгенерируй|сделай картинку|сделай изображение|создать изображение|сгенерировать изображение|\/image)/i.test(message);
+  const text = String(message || '').trim();
+
+  // Редактирование существующего изображения имеет приоритет
+  if (isImageEditRequest(text)) {
+    return false;
+  }
+
+  return (
+    /^\/image(?:\s|$)/i.test(text) ||
+    /(?:нарисуй|нарисовать|изобрази|изобразить)\s+/i.test(text) ||
+    /(?:создай|создать|сгенерируй|сгенерировать)\s+(?:мне\s+)?(?:новую?\s+)?(?:картинк\w*|изображени\w*|рисунок\w*|иллюстраци\w*|фото)/i.test(text) ||
+    /(?:сделай|сделать)\s+(?:мне\s+)?(?:новую?\s+)?(?:картинк\w*|изображени\w*|рисунок\w*|иллюстраци\w*)/i.test(text)
+  );
 }
 
 // Пользователь хочет изменить существующее изображение
@@ -1229,10 +1241,18 @@ else if (!selectedImage && editRequest && !imageQuestion) {
   image = baseImage?.data || null;
 }
 
-// Если редактировать нечего — просим загрузить фотографию
-if (editRequest && !image && !newImageRequest) {
-  add('Прикрепи изображение, которое хочешь изменить 💗', 'hikari');
-  return;
+// Для вопросов о предыдущем изображении используем рабочую версию
+if (!selectedImage && !image && imageQuestion && !newImageRequest) {
+  baseImage = await getWorkingImage() || await getOriginalImage();
+  image = baseImage?.data || null;
+
+  if (!image) {
+    add(
+      'Я пока не нашла сохранённого изображения. Загрузи фотографию, и я внимательно её рассмотрю 💙',
+      'hikari'
+    );
+    return;
+  }
 }
 
 if (!message && !image) return;
