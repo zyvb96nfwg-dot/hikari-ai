@@ -44,6 +44,98 @@ function getHikariUserId() {
 
 const hikariUserId = getHikariUserId();
 
+// Локальное хранилище Хикари — только этот браузер и устройство
+const HIKARI_DB_NAME = 'HikariLocalData';
+const HIKARI_DB_VERSION = 1;
+let hikariDBPromise = null;
+
+function openHikariDB() {
+  if (hikariDBPromise) return hikariDBPromise;
+
+  hikariDBPromise = new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) {
+      reject(new Error('IndexedDB не поддерживается браузером'));
+      return;
+    }
+
+    const request = indexedDB.open(HIKARI_DB_NAME, HIKARI_DB_VERSION);
+
+    request.onupgradeneeded = () => {
+      const db = request.result;
+
+      if (!db.objectStoreNames.contains('artifacts')) {
+        const store = db.createObjectStore('artifacts', {
+          keyPath: 'id'
+        });
+
+        store.createIndex('type', 'type', { unique: false });
+        store.createIndex('createdAt', 'createdAt', { unique: false });
+      }
+    };
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => {
+      hikariDBPromise = null;
+      reject(request.error);
+    };
+  });
+
+  return hikariDBPromise;
+}
+
+// Сохранение изображения или кода
+async function saveLocalArtifact(artifact) {
+  try {
+    const db = await openHikariDB();
+
+    const record = {
+      ...artifact,
+      id: crypto.randomUUID
+        ? crypto.randomUUID()
+        : 'artifact-' + Date.now() + '-' + Math.random(),
+      createdAt: Date.now()
+    };
+
+    await new Promise((resolve, reject) => {
+      const transaction = db.transaction('artifacts', 'readwrite');
+
+      transaction.objectStore('artifacts').add(record);
+
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+
+    return record;
+  } catch (error) {
+    console.error('Не удалось сохранить материал Хикари:', error);
+    return null;
+  }
+}
+
+// Получение последнего сохранённого материала нужного типа
+async function getLatestLocalArtifact(type) {
+  try {
+    const db = await openHikariDB();
+
+    const records = await new Promise((resolve, reject) => {
+      const transaction = db.transaction('artifacts', 'readonly');
+      const request = transaction.objectStore('artifacts').getAll();
+
+      request.onsuccess = () => resolve(request.result || []);
+      request.onerror = () => reject(request.error);
+    });
+
+    return records
+      .filter(record => record.type === type)
+      .sort((a, b) => b.createdAt - a.createdAt)[0] || null;
+
+  } catch (error) {
+    console.error('Не удалось получить материалы Хикари:', error);
+    return null;
+  }
+}
+
 // Местная дата и время
 function getLocalDateTime() {
   const now = new Date();
@@ -145,7 +237,15 @@ function add(text, className = 'hikari') {
 
     const language = match[1] || 'Код';
     const code = match[2].replace(/\n$/, '');
-
+// Сохраняем код из ответов Хикари локально
+if (className === 'hikari') {
+  saveLocalArtifact({
+    type: 'code',
+    content: code,
+    language,
+    name: 'Код Хикари'
+  });
+}
     const block = document.createElement('div');
     block.className = 'code-block';
 
@@ -243,6 +343,15 @@ function addGeneratedImage(imageData, remainingImages, captionText = 'Готов
   ) {
     throw new Error('Сервер вернул изображение в неизвестном формате');
   }
+
+// Сохраняем созданное изображение на этом устройстве
+saveLocalArtifact({
+  type: 'image',
+  data: imageData,
+  name: 'Изображение Хикари',
+  source: 'generated',
+  caption: captionText
+});
 
   const bubble = document.createElement('div');
   bubble.className = 'bubble hikari';
@@ -449,8 +558,16 @@ if (attachButton && fileInput) {
     const reader = new FileReader();
 
     reader.onload = () => {
-      selectedImage = reader.result;
-      selectedImageName = file.name;
+  selectedImage = reader.result;
+  selectedImageName = file.name;
+
+  // Сохраняем загруженное изображение локально
+  saveLocalArtifact({
+    type: 'image',
+    data: reader.result,
+    name: file.name,
+    source: 'uploaded'
+  });
 
       attachButton.textContent = '✓';
       attachButton.classList.add('active');
@@ -529,9 +646,24 @@ async function send() {
   if (!input || !messages || busy) return;
 
   const message = input.value.trim();
-  const image = selectedImage;
+let image = selectedImage;
 
-  if (!message && !image) return;
+if (!message && !image) return;
+
+// Проверяем, ссылается ли пользователь на ранее сохранённую картинку
+const asksPreviousImage =
+  /(?:предыдущ|прошл|последн|сохраненн).{0,35}(?:картин|изображ|фото)|(?:картин|изображ|фото).{0,35}(?:предыдущ|прошл|последн)/i.test(message);
+
+if (!image && asksPreviousImage) {
+  const savedImage = await getLatestLocalArtifact('image');
+
+  if (savedImage && savedImage.data) {
+    image = savedImage.data;
+  } else {
+    add('Я пока не нашла сохранённых изображений на этом устройстве. Сначала загрузи или создай картинку 💙', 'hikari');
+    return;
+  }
+}
 
   if (message) add(message, 'user');
   if (image) addUserImage(image);
@@ -682,13 +814,33 @@ userId: hikariUserId
     }
 
     // Обычное сообщение или изображение для анализа
+// При необходимости подставляем предыдущий сохранённый код
+let outgoingMessage = message;
+
+const asksPreviousCode =
+  /(?:предыдущ|прошл|последн|сохраненн).{0,35}код|код.{0,35}(?:предыдущ|прошл|последн)|продолжи.{0,20}код|вернись к.{0,20}коду/i.test(message);
+
+if (asksPreviousCode) {
+  const savedCode = await getLatestLocalArtifact('code');
+
+  if (savedCode && savedCode.content) {
+    outgoingMessage +=
+      '\n\nВот мой ранее сохранённый код. Используй его как контекст для выполнения просьбы:\n' +
+      '```' + (savedCode.language || '') + '\n' +
+      savedCode.content.slice(0, 12000) +
+      '\n```';
+  } else {
+    outgoingMessage +=
+      '\n\nНа этом устройстве пока нет сохранённого кода.';
+  }
+}
     const response = await fetch(WORKER_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        message: message || 'Посмотри на это изображение и расскажи, что на нём изображено.',
+        message: outgoingMessage || 'Посмотри на это изображение и расскажи, что на нём изображено.',
         image: image || null,
         userId: hikariUserId,
         localDateTime: getLocalDateTime()
