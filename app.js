@@ -129,9 +129,9 @@ async function saveLocalArtifact(artifact) {
 
     const record = {
       ...artifact,
-      id: crypto.randomUUID
-        ? crypto.randomUUID()
-        : 'artifact-' + Date.now() + '-' + Math.random(),
+      id: typeof crypto !== 'undefined' && crypto.randomUUID
+  ? crypto.randomUUID()
+  : 'artifact-' + Date.now() + '-' + Math.random(),
       createdAt: Date.now()
     };
 
@@ -205,30 +205,54 @@ async function getLocalArtifactById(id) {
 
 // Получение исходной фотографии
 async function getOriginalImage() {
-  const id = localStorage.getItem(HIKARI_ORIGINAL_IMAGE_KEY);
-  return await getLocalArtifactById(id);
+  try {
+    const id = localStorage.getItem(HIKARI_ORIGINAL_IMAGE_KEY);
+    if (!id) return null;
+
+    return await getLocalArtifactById(id);
+  } catch (error) {
+    console.warn('Не удалось получить исходное изображение:', error);
+    return null;
+  }
 }
 
 // Получение последней рабочей версии
 async function getWorkingImage() {
-  const id = localStorage.getItem(HIKARI_WORKING_IMAGE_KEY);
-  return await getLocalArtifactById(id);
+  try {
+    const id = localStorage.getItem(HIKARI_WORKING_IMAGE_KEY);
+    if (!id) return null;
+
+    return await getLocalArtifactById(id);
+  } catch (error) {
+    console.warn('Не удалось получить рабочее изображение:', error);
+    return null;
+  }
 }
 
 // Назначение нового исходника
+
 function setOriginalImageId(id) {
   if (!id) return;
 
-  localStorage.setItem(HIKARI_ORIGINAL_IMAGE_KEY, id);
-  localStorage.setItem(HIKARI_WORKING_IMAGE_KEY, id);
+  try {
+    localStorage.setItem(HIKARI_ORIGINAL_IMAGE_KEY, id);
+    localStorage.setItem(HIKARI_WORKING_IMAGE_KEY, id);
+  } catch (error) {
+    console.warn('Не удалось сохранить ID исходного изображения:', error);
+  }
 }
 
 // Назначение новой рабочей версии
 function setWorkingImageId(id) {
   if (!id) return;
 
-  localStorage.setItem(HIKARI_WORKING_IMAGE_KEY, id);
+  try {
+    localStorage.setItem(HIKARI_WORKING_IMAGE_KEY, id);
+  } catch (error) {
+    console.warn('Не удалось сохранить ID рабочей версии:', error);
+  }
 }
+
 
 
 // ==========================================
@@ -489,37 +513,33 @@ function buildLocalProjectContext(project) {
 // ОПРЕДЕЛЕНИЕ РАБОТЫ С ПРОЕКТАМИ
 // ==========================================
 
+
 function isProjectWorkRequest(message, hasProject = false) {
   const text = String(message || '').trim().toLowerCase();
 
   if (!text) return false;
 
-  // Если пользователь только просит объяснить код,
-  // не запускаем автоматическое изменение проекта.
-  if (
-    /^(?:объясни|объясните|расскажи|расскажите|что делает|как работает|почему работает|почему не работает)\b/i.test(text) &&
-    !/(?:исправь|исправить|измени|изменить|добавь|добавить|удали|удалить|перепиши|переписать|создай|создать|реализуй|реализовать)/i.test(text)
-  ) {
-    return false;
-  }
-
-  // Прямые команды работы с кодом или проектом
   const explicitWork =
     /(?:напиши|написать|создай|создать|разработай|разработать|добавь|добавить|измени|изменить|удали|удалить|исправь|исправить|почини|починить|перепиши|переписать|реализуй|реализовать|рефакторинг|доработай|доработать|продолжи|продолжить|подключи|подключить|обнови|обновить|замени|заменить|восстанови|восстановить)/i.test(text);
 
   const mentionsProject =
-    /(?:код|программ|скрипт|файл|проект|сайт|приложени|функци|класс|компонент|интерфейс|backend|frontend|api|worker|html|css|javascript|python|java|typescript|php|rust|go)\b/i.test(text);
+    /(?:код|программ|скрипт|файл|проект|сайт|приложени|функци|класс|компонент|интерфейс|backend|frontend|api|worker|html|css|javascript|python|java|typescript|php|rust|go)/i.test(text);
 
-  // Краткие продолжения: «добавь это», «исправь здесь» и т. п.
+  // Не считаем обычные вопросы командами изменения проекта
+  if (
+    /^(?:объясни|объясните|расскажи|расскажите|что делает|как работает|почему работает|почему не работает)/i.test(text) &&
+    !explicitWork
+  ) {
+    return false;
+  }
+
   const shortContinuation =
     hasProject &&
-    /^(?:а\s*)?(?:теперь\s*)?(?:добавь|измени|удали|исправь|почини|продолжи|подключи|замени|обнови|сделай|перепиши|доработай)\b/i.test(text);
+    /^(?:а\s*)?(?:теперь\s*)?(?:добавь|измени|удали|исправь|почини|продолжи|подключи|замени|обнови|сделай|перепиши|доработай)/i.test(text);
 
-  return (
-    (explicitWork && mentionsProject) ||
-    shortContinuation
-  );
+  return (explicitWork && mentionsProject) || shortContinuation;
 }
+
 
 // ==========================================
 // РАЗБОР ФАЙЛОВ ИЗ ОТВЕТА ХИКАРИ
@@ -862,10 +882,17 @@ async function addGeneratedImage(
   }
 
   // Сохраняем новую версию отдельно, не перезаписывая предыдущую
-  const originalId = Object.prototype.hasOwnProperty.call(options, 'originalId')
+  let originalId = Object.prototype.hasOwnProperty.call(options, 'originalId')
   ? options.originalId
-  : localStorage.getItem(HIKARI_ORIGINAL_IMAGE_KEY) || null;
+  : null;
 
+if (!Object.prototype.hasOwnProperty.call(options, 'originalId')) {
+  try {
+    originalId = localStorage.getItem(HIKARI_ORIGINAL_IMAGE_KEY) || null;
+  } catch (error) {
+    console.warn('Не удалось прочитать ID исходного изображения:', error);
+  }
+}
   const savedImage = await saveLocalArtifact({
     type: 'image',
     data: imageData,
@@ -1202,7 +1229,15 @@ function isNewImageGenerationRequest(message) {
 
 // Пользователь хочет изменить существующее изображение
 function isImageEditRequest(message) {
-  return /(?:измени|изменить|поменяй|поменять|переодень|переодеть|отредактируй|редактируй|редактировать|замени|заменить|убери|убрать|добавь|добавить|обрежь|обрезать|измени фон|сделай ярче|сделай темнее|измени цвет)/i.test(message);
+  const text = String(message || '').toLowerCase();
+
+  const hasEditVerb =
+    /(?:измени|изменить|поменяй|поменять|переодень|переодеть|отредактируй|редактируй|редактировать|замени|заменить|убери|убрать|добавь|добавить|обрежь|обрезать)/i.test(text);
+
+  const hasImageContext =
+    /(?:фото|фотографи|картинк|изображени|рисунок|фон|цвет|ярче|темнее|человек|лицо|одежд|волос|предмет)/i.test(text);
+
+  return hasEditVerb && hasImageContext;
 }
 
 // Пользователь хочет вернуться к исходной фотографии
@@ -1210,10 +1245,14 @@ function isOriginalImageRequest(message) {
   return /(?:с оригинала|на оригинале|вернись к оригиналу|верни оригинал|исходная фотография|исходное фото|начни заново|с самого начала)/i.test(message);
 }
 
+
 // Пользователь задаёт вопрос о содержимом изображения
 function isImageQuestion(message) {
-  return /(?:что изображено|что на фото|что на картинке|опиши изображение|опиши фото|какого цвета|прочитай текст|что написано|расскажи об изображении)/i.test(message);
+  const text = String(message || '').toLowerCase();
+
+  return /(?:что изображено|что на фото|что на картинке|что на изображении|что на нём|что на ней|опиши изображение|опиши фото|опиши картинку|опиши последн\w* (?:фото|картинк\w*|изображени\w*)|какого цвета|прочитай текст|что написано|расскажи об изображении|что видно на фото)/i.test(text);
 }
+
 
 async function send() {
   if (!input || !messages || busy) return;
@@ -1261,16 +1300,25 @@ if (!message && !image) return;
 const asksPreviousImage =
   /(?:предыдущ|прошл|последн|сохраненн).{0,35}(?:картин|изображ|фото)|(?:картин|изображ|фото).{0,35}(?:предыдущ|прошл|последн)/i.test(message);
 
+
 if (!image && asksPreviousImage) {
-  const savedImage = await getLatestLocalArtifact('image');
+  const savedImage =
+    await getWorkingImage() ||
+    await getOriginalImage() ||
+    await getLatestLocalArtifact('image');
 
   if (savedImage && savedImage.data) {
+    baseImage = savedImage;
     image = savedImage.data;
   } else {
-    add('Я пока не нашла сохранённых изображений на этом устройстве. Сначала загрузи или создай картинку 💙', 'hikari');
+    add(
+      'Я пока не нашла сохранённых изображений на этом устройстве. Сначала загрузи или создай картинку 💙',
+      'hikari'
+    );
     return;
   }
 }
+
 
   if (message) add(message, 'user');
   if (image) addUserImage(image);
@@ -1441,46 +1489,8 @@ await addGeneratedImage(
 );
 
 return;
-
-      waiting.remove();
-
-// Определяем изображение, на основе которого выполнялось редактирование
-const parentImage =
-  baseImage ||
-  await getWorkingImage() ||
-  await getOriginalImage();
-
-// Сохраняем новую версию, не затрагивая предыдущие
-await addGeneratedImage(
-  data.image,
-  data.remainingImages,
-  'Готово! Вот новое изображение ✨',
-  {
-    source: 'generated',
-    parentId: null,
-    originalId: null,
-    requestText: message
-  }
-);
-  'Готово! Вот новое изображение ✨',
-  {
-    source: 'generated',
-    parentId: null,
-    originalId: null,
-    requestText: message
-  }
-);
-  'Готово! Я изменила изображение по твоей просьбе ✨',
-  {
-    source: 'edited',
-    parentId: parentImage?.id || null,
-    originalId: parentImage?.originalId || parentImage?.id || null,
-    requestText: message
-  }
-);
-
-return;
-    }
+}
+    
 
     
     // Обычное сообщение или изображение для анализа
