@@ -1353,7 +1353,8 @@ if (!image && asksPreviousImage) {
 const explicitImageCommand = /^\/image(?:\s|$)/i.test(message);
 
 const imageIntent =
-  !image &&
+  newImageRequest ||
+  (!image &&
   (
     explicitImageCommand ||
 
@@ -1367,7 +1368,7 @@ const imageIntent =
     /(?:сделай|сделать)\s+(?:мне\s+)?(?:картинк\w*|изображени\w*|рисунок\w*|иллюстраци\w*)/i.test(message) ||
 
     /хочу,?\s*(?:чтобы ты\s+)?(?:создала|сгенерировала|нарисовала|изобразила)/i.test(message)
-  );
+  ));
 
 // Определение редактирования прикреплённого изображения
 const editImageIntent =
