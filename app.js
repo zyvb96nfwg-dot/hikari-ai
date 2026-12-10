@@ -1681,16 +1681,24 @@ function startListening() {
   };
 
   recognition.onend = () => {
-    listening = false;
+  recognition = null;
 
-    if (listenToggle) {
-      listenToggle.textContent = '🎙️';
-      listenToggle.classList.remove('active');
-      listenToggle.setAttribute('aria-pressed', 'false');
-    }
+  if (listening) {
+    setTimeout(() => {
+      if (listening && !recognition) {
+        startListening();
+      }
+    }, 500);
 
-    recognition = null;
-  };
+    return;
+  }
+
+  if (listenToggle) {
+    listenToggle.textContent = '🎙️';
+    listenToggle.classList.remove('active');
+    listenToggle.setAttribute('aria-pressed', 'false');
+  }
+};
 
   try {
     recognition.start();
