@@ -9,7 +9,7 @@ let selectedImageName = '';
 
 const WORKER_URL = 'https://steep-sun-bcad.699yzftv9w.workers.dev';
 
-let lastReply = 'Привет! Я Хикари ✨';
+let lastReply = 'Привет! Я Хикари';
 let busy = false;
 let voiceEnabled = false;
 let listening = false;
@@ -1352,7 +1352,12 @@ if (!image && asksPreviousImage) {
     // Определение команды генерации изображения
 const explicitImageCommand = /^\/image(?:\s|$)/i.test(message);
 
+const codeIntent =
+  /(?:код|программ|скрипт|функци|алгоритм|python|javascript|typescript|java|c\+\+|c#|php|ruby|rust|golang|swift|kotlin|html|css|sql)\b/i.test(message) &&
+  /(?:напиши|написать|создай|создать|разработай|разработать|исправь|исправить|объясни|объяснить|покажи|пример|сделай|сделать|write|create|build|fix|explain|show)/i.test(message);
+
 const imageIntent =
+  !codeIntent &&
   newImageRequest ||
   (!image &&
   (
