@@ -2320,9 +2320,20 @@ if (chatPanel && resizeHandle) {
     if (activePointer !== event.pointerId) return;
 
     const difference = startY - event.clientY;
-    const maxHeight =
-  parseFloat(getComputedStyle(chatPanel).maxHeight) ||
-  (window.innerHeight - 84);
+    const settingsButton = document.querySelector('#settingsOpen');
+const profileButton = document.querySelector('#profileOpen');
+
+const buttonsBottom = Math.max(
+  settingsButton.getBoundingClientRect().bottom,
+  profileButton.getBoundingClientRect().bottom
+);
+
+const chatBottom = chatPanel.getBoundingClientRect().bottom;
+
+const maxHeight = Math.max(
+  220,
+  chatBottom - buttonsBottom - 16
+);
 
     const newHeight = Math.min(
       maxHeight,
