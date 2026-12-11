@@ -743,7 +743,8 @@ body.profile-open #profileBackdrop {
 }
 
 
-/* ===== HIKARI CUSTOM KEYBOARD v5 ===== */
+
+/* ===== HIKARI GLASS KEYBOARD v6 ===== */
 
 .hikari-keyboard {
   position: fixed;
@@ -752,17 +753,26 @@ body.profile-open #profileBackdrop {
   right: 0;
   bottom: 0;
   width: 100%;
-  padding: 12px 8px calc(14px + env(safe-area-inset-bottom));
   box-sizing: border-box;
-  background: rgba(18, 20, 29, .96);
-  border-top: 1px solid rgba(255, 255, 255, .12);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  padding: 13px 9px calc(15px + env(safe-area-inset-bottom));
+
+  background: rgba(24, 29, 49, .72);
+  border-top: 1px solid rgba(220, 225, 255, .22);
+  border-radius: 20px 20px 0 0;
+
+  backdrop-filter: blur(28px) saturate(155%);
+  -webkit-backdrop-filter: blur(28px) saturate(155%);
+
+  box-shadow:
+    0 -12px 35px rgba(0, 0, 0, .20),
+    inset 0 1px 0 rgba(255, 255, 255, .12);
+
   user-select: none;
   -webkit-user-select: none;
+
   transform: translateY(0);
   opacity: 1;
-  transition: transform .22s ease, opacity .22s ease;
+  transition: transform .24s ease, opacity .24s ease;
 }
 
 .hikari-keyboard[hidden] {
@@ -771,8 +781,10 @@ body.profile-open #profileBackdrop {
 
 .hikari-keyboard:not(.is-visible) {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(24px);
 }
+
+/* Верхняя панель */
 
 .keyboard-toolbar {
   display: flex;
@@ -781,25 +793,25 @@ body.profile-open #profileBackdrop {
   margin-bottom: 12px;
 }
 
-.keyboard-toolbar button,
-.keyboard-row button {
-  min-width: 0;
-  min-height: 43px;
-  border: 1px solid rgba(255,255,255,.09);
-  border-radius: 9px;
-  background: rgba(255,255,255,.09);
-  color: rgba(255,255,255,.95);
+.keyboard-toolbar button {
+  min-height: 34px;
+  padding: 0 17px;
+
+  color: rgba(245, 246, 255, .95);
   font: inherit;
-  font-size: 17px;
-  box-shadow: 0 2px 4px rgba(0,0,0,.18);
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
+  font-size: 13px;
+  font-weight: 600;
+
+  background: rgba(190, 195, 255, .13);
+  border: 1px solid rgba(220, 225, 255, .22);
+  border-radius: 11px;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .12),
+    0 3px 9px rgba(0, 0, 0, .12);
 }
 
-.keyboard-toolbar button {
-  padding: 0 17px;
-  font-size: 13px;
-}
+/* Ряды клавиш */
 
 .keyboard-keys {
   display: flex;
@@ -810,20 +822,46 @@ body.profile-open #profileBackdrop {
 .keyboard-row {
   display: flex;
   justify-content: center;
-  gap: 4px;
+  gap: 5px;
   width: 100%;
 }
 
 .keyboard-row button {
   flex: 1;
+  min-width: 0;
+  min-height: 44px;
   padding: 0 2px;
+
+  color: rgba(255, 255, 255, .97);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 500;
+
+  background:
+    linear-gradient(
+      155deg,
+      rgba(255, 255, 255, .19),
+      rgba(190, 195, 255, .09)
+    );
+
+  border: 1px solid rgba(230, 233, 255, .25);
+  border-radius: 11px;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .20),
+    inset 0 -1px 0 rgba(10, 15, 35, .12),
+    0 3px 8px rgba(0, 0, 0, .17);
+
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+
+  transition:
+    background .12s ease,
+    transform .12s ease,
+    border-color .12s ease;
 }
 
-.keyboard-row button:active,
-.keyboard-toolbar button:active {
-  background: rgba(255,255,255,.23);
-  transform: scale(.96);
-}
+/* Нижний ряд */
 
 .keyboard-bottom-row {
   margin-top: 3px;
@@ -832,13 +870,24 @@ body.profile-open #profileBackdrop {
 .keyboard-bottom-row .keyboard-space {
   flex: 5;
   font-size: 13px;
-  color: rgba(255,255,255,.75);
+  color: rgba(245, 246, 255, .82);
 }
 
 .keyboard-bottom-row button:first-child,
 .keyboard-bottom-row button:last-child {
   flex: 1;
 }
+
+/* Нажатие */
+
+.keyboard-row button:active,
+.keyboard-toolbar button:active {
+  background: rgba(190, 190, 255, .32);
+  border-color: rgba(235, 230, 255, .48);
+  transform: scale(.95);
+}
+
+/* Активная клавиатура не перекрывает чат */
 
 body.hikari-keyboard-open .chat:not(.collapsed) {
   bottom: calc(var(--hikari-keyboard-height, 290px) + 8px);
@@ -853,5 +902,7 @@ body.hikari-keyboard-open .chat:not(.collapsed) {
   .keyboard-row button {
     min-height: 40px;
     font-size: 15px;
+    border-radius: 9px;
   }
 }
+
