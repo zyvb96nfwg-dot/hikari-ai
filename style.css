@@ -929,4 +929,111 @@ body.hikari-keyboard-open .chat:not(.collapsed) {
   }
 }
 
+/* ===== HIKARI CUSTOM KEYBOARD ===== */
+
+.hikari-keyboard {
+  width: 100%;
+  padding: 12px 8px calc(12px + env(safe-area-inset-bottom));
+  background: rgba(18, 20, 29, 0.96);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  animation: hikariKeyboardIn 0.22s ease-out;
+}
+
+.hikari-keyboard[hidden] {
+  display: none !important;
+}
+
+@keyframes hikariKeyboardIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.keyboard-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+
+.keyboard-toolbar button,
+.keyboard-row button {
+  min-width: 0;
+  min-height: 43px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.09);
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 17px;
+  font-family: inherit;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.keyboard-toolbar button {
+  padding: 0 17px;
+  font-size: 13px;
+}
+
+.keyboard-keys {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.keyboard-row {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.keyboard-row button {
+  flex: 1;
+  padding: 0 2px;
+}
+
+.keyboard-row button:active,
+.keyboard-toolbar button:active {
+  background: rgba(255, 255, 255, 0.23);
+  transform: scale(0.96);
+}
+
+.keyboard-bottom-row {
+  margin-top: 3px;
+}
+
+.keyboard-bottom-row .keyboard-space {
+  flex: 5;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.keyboard-bottom-row button:first-child,
+.keyboard-bottom-row button:last-child {
+  flex: 1;
+}
+
+@media (max-width: 380px) {
+  .keyboard-row {
+    gap: 3px;
+  }
+
+  .keyboard-row button {
+    min-height: 40px;
+    font-size: 15px;
+  }
+}
+
   
