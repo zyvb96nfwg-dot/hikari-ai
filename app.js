@@ -2279,9 +2279,7 @@ if (chatPanel) {
     if (chatPanel.classList.contains('collapsed')) {
       chatPanel.classList.remove('collapsed');
 
-      requestAnimationFrame(() => {
-        fitChatToLastMessage();
-      });
+      
     }
   });
 }
