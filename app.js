@@ -2241,14 +2241,29 @@ function fitChatToLastMessage() {
 if (chatPanel) {
   // Автоматическое сворачивание
   document.addEventListener('click', event => {
+  // Пока открыта наша клавиатура — чат не сворачиваем.
   if (
-    event.target.closest('.chat') ||
-    event.target.closest('#hikariKeyboard') ||
-    event.target.closest('#settingsOpen') ||
-    event.target.closest('#profileOpen') ||
-    event.target.closest('#settingsMenu') ||
-    event.target.closest('#outfitPicker') ||
-    event.target.closest('#profileDrawer')
+    document.body.classList.contains('hikari-keyboard-open') ||
+    !document.body.contains(event.target)
+  ) {
+    return;
+  }
+
+  const target =
+    event.target instanceof Element
+      ? event.target
+      : event.target?.parentElement;
+
+  if (!target) return;
+
+  if (
+    target.closest('.chat') ||
+    target.closest('#hikariKeyboard') ||
+    target.closest('#settingsOpen') ||
+    target.closest('#profileOpen') ||
+    target.closest('#settingsMenu') ||
+    target.closest('#outfitPicker') ||
+    target.closest('#profileDrawer')
   ) {
     return;
   }
