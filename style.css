@@ -1,12 +1,8 @@
+/* HIKARI AI — чистая таблица стилей */
 
-/* HIKARI AI — полноэкранный интерфейс */
+* { box-sizing: border-box; }
 
-* {
-  box-sizing: border-box;
-}
-
-html,
-body {
+html, body {
   width: 100%;
   height: 100%;
   margin: 0;
@@ -16,12 +12,11 @@ body {
 body {
   overflow: hidden;
   background: #101522;
-  color: white;
+  color: #fff;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-.app,
-.stage {
+.app, .stage {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -31,13 +26,9 @@ body {
   padding: 0;
 }
 
-
 .stage {
   overflow: hidden;
-  background-image: url("images/room-background.PNG");
-  background-size: auto 100%;
-  background-position: center center;
-  background-repeat: no-repeat;
+  background: url("images/room-background.PNG") center center / auto 100% no-repeat;
 }
 
 .stage.day {
@@ -47,8 +38,7 @@ body {
   background-repeat: no-repeat;
 }
 
-/* Хикари на фоне комнаты */
-
+/* Хикари */
 #hikari-image {
   position: absolute;
   z-index: 1;
@@ -60,11 +50,10 @@ body {
   object-fit: contain;
   object-position: center bottom;
   pointer-events: none;
-  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.22));
+  filter: drop-shadow(0 8px 18px rgba(0,0,0,.22));
 }
 
-/* Нижняя стеклянная панель */
-
+/* Окно чата */
 .chat {
   position: absolute;
   z-index: 5;
@@ -75,24 +64,16 @@ body {
   max-width: 600px;
   margin: 0 auto;
   padding: 12px;
-
   display: flex;
   flex-direction: column;
-
   max-height: 75dvh;
-
-  background: rgba(18, 24, 42, 0.38);
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(18,24,42,.38);
+  border: 1px solid rgba(255,255,255,.28);
   border-radius: 28px;
-
   -webkit-backdrop-filter: blur(24px) saturate(170%);
   backdrop-filter: blur(24px) saturate(170%);
-
-  box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
-
-  transition: all 0.3s ease;
+  box-shadow: 0 8px 32px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.16);
+  transition: all .3s ease;
 }
 
 .chat.collapsed {
@@ -106,17 +87,16 @@ body {
 .chat.collapsed #messages,
 .chat.collapsed .controls,
 .chat.collapsed .chat-resize-handle {
-  display: none;
+  display: none !important;
 }
 
 .chat.collapsed::after {
   content: "Открыть чат 💬";
   font-size: 14px;
-  color: white;
+  color: #fff;
 }
 
-/* Ручка изменения высоты чата */
-
+/* Ручка изменения высоты */
 .chat-resize-handle {
   flex: 0 0 18px;
   width: 100%;
@@ -133,11 +113,18 @@ body {
   width: 38px;
   height: 4px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.65);
+  background: rgba(255,255,255,.65);
 }
 
-/* Область сообщений */
+.chat.is-resized #messages {
+  flex: 1 1 auto;
+  max-height: none;
+  min-height: 0;
+}
 
+.chat.is-resizing { transition: none; }
+
+/* Сообщения */
 #messages {
   display: flex;
   flex-direction: column;
@@ -149,11 +136,7 @@ body {
   scrollbar-width: none;
 }
 
-#messages::-webkit-scrollbar {
-  display: none;
-}
-
-/* Сообщения */
+#messages::-webkit-scrollbar { display: none; }
 
 .bubble {
   width: fit-content;
@@ -168,26 +151,25 @@ body {
 
 .bubble.hikari {
   align-self: flex-start;
-  color: white;
-  background: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.17);
+  color: #fff;
+  background: rgba(255,255,255,.15);
+  border: 1px solid rgba(255,255,255,.17);
 }
 
 .bubble.user {
   align-self: flex-end;
-  color: white;
-  background: rgba(125, 145, 255, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  background: rgba(125,145,255,.35);
+  border: 1px solid rgba(255,255,255,.2);
 }
 
-/* Блоки кода Хикари */
-
+/* Блоки кода */
 .bubble:has(.code-block) {
   width: 100%;
   max-width: 100%;
   padding: 0;
   background: transparent;
-  border: none;
+  border: 0;
   overflow: visible;
 }
 
@@ -195,9 +177,9 @@ body {
   width: 100%;
   margin-top: 8px;
   overflow: hidden;
-  border: 1px solid rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,.12);
   border-radius: 24px;
-  background: #222222;
+  background: #222;
   color: #e5e5e5;
 }
 
@@ -207,16 +189,16 @@ body {
   justify-content: space-between;
   padding: 18px 20px 10px;
   font-size: 16px;
-  color: white;
+  color: #fff;
 }
 
 .code-copy {
   width: 42px;
   height: 42px;
-  border: none;
+  border: 0;
   border-radius: 10px;
   background: transparent;
-  color: white;
+  color: #fff;
   font-size: 30px;
   cursor: pointer;
 }
@@ -237,557 +219,142 @@ body {
   color: #c5c5d5;
 }
 
-.code-keyword {
-  color: #d78aff;
-}
-
-.code-string {
-  color: #a8d58d;
-}
-
-.code-comment {
-  color: #858b9b;
-  font-style: italic;
-}
-
-.code-number {
-  color: #f0b879;
-}
-
-/* Поле ввода и круглые кнопки */
-
+.code-keyword { color: #d78aff; }
+.code-string { color: #a8d58d; }
+.code-comment { color: #858b9b; font-style: italic; }
+.code-number { color: #f0b879; }
+/* Единая стеклянная панель ввода */
 .controls {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 0;
   width: 100%;
   flex: 0 0 auto;
 }
 
-#message {
-  flex: 1;
+.message-composer {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
   min-width: 0;
-  height: 46px;
-  padding: 0 14px;
-  color: white;
+  min-height: 54px;
+  padding: 4px 8px;
+  gap: 6px;
+  background: rgba(225,230,255,.10);
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  backdrop-filter: blur(26px) saturate(165%);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.18), 0 4px 18px rgba(0,0,0,.10);
+}
+
+#message {
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 0;
+  height: 42px;
+  padding: 0 6px;
+  color: #fff;
   font-size: 16px;
-  outline: none;
-  background: rgba(255, 255, 255, 0.13);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 24px;
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  box-shadow: none;
+  appearance: none;
 }
 
 #message::placeholder {
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255,255,255,.68);
+  opacity: 1;
 }
 
-.controls button {
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-size: 18px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  background: rgba(255, 255, 255, 0.17);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-#send {
-  background: rgba(130, 150, 255, 0.48);
-}
-
-.controls button:active {
-  transform: scale(0.94);
-  background: rgba(255, 255, 255, 0.32);
-}
-
-.controls button.active,
-.controls button[aria-pressed="true"] {
-  background: rgba(140, 160, 255, 0.48);
-  border-color: rgba(220, 230, 255, 0.65);
-  box-shadow:
-    0 0 14px rgba(150, 170, 255, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
-}
-
-/* Небольшие экраны */
-
-@media (max-width: 380px) {
-  .chat {
-    left: 8px;
-    right: 8px;
-    padding: 9px;
-    border-radius: 24px;
-  }
-
-  .controls {
-    gap: 5px;
-  }
-
-  .controls button {
-    flex-basis: 40px;
-    width: 40px;
-    height: 40px;
-  }
-
-  #message {
-    height: 42px;
-    padding: 0 11px;
-  }
-}
-
-/* Круглые кнопки управления звуком */
-.message-composer #voiceToggle,
-.message-composer #listenToggle {
+#attachButton, #voiceToggle, #listenToggle {
   position: relative;
-  flex: 0 0 48px;
-  width: 48px;
-  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  border: none;
+  border: 1px solid transparent;
   border-radius: 50%;
-  background: #111;
-  color: white;
+  background: transparent;
   box-shadow: none;
-  font-size: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Контурные иконки */
-.message-composer #voiceToggle::before,
-.message-composer #listenToggle::before {
-  content: "";
-  display: block;
-  width: 32px;
-  height: 32px;
-  background-color: currentColor;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-size: contain;
-  mask-size: contain;
-}
-
-/* Динамик */
-.message-composer #voiceToggle::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3Cpath d='M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3Cpath d='M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E");
-}
-
-/* Микрофон */
-.message-composer #listenToggle::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2' width='6' height='13' rx='3'/%3E%3Cpath d='M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2' width='6' height='13' rx='3'/%3E%3Cpath d='M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8'/%3E%3C/svg%3E");
-}
-
-/* Включено */
-.message-composer #voiceToggle.active,
-.message-composer #listenToggle.active {
-  background: #fff;
-  color: #111;
-}
-
-/* Выключенный динамик — крестик */
-.message-composer #voiceToggle:not(.active)::after {
-  content: "×";
-  position: absolute;
-  right: 1px;
-  top: -3px;
-  font-size: 22px;
-  font-weight: 400;
-  color: white;
-}
-
-/* Выключенный микрофон — диагональная черта */
-.message-composer #listenToggle:not(.active)::after {
-  content: "";
-  position: absolute;
-  width: 2px;
-  height: 42px;
-  background: white;
-  transform: rotate(38deg);
-  border-radius: 2px;
-}
-
-/* Настройки */
-
-#settingsOpen {
-  position: absolute;
-  z-index: 22;
-  top: max(16px, env(safe-area-inset-top));
-  left: 16px;
-  width: 48px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(255,255,255,0.3);
-  border-radius: 50%;
-  color: white;
-  background: rgba(255,255,255,0.16);
-  -webkit-backdrop-filter: blur(20px) saturate(170%);
-  backdrop-filter: blur(20px) saturate(170%);
-  box-shadow: 0 5px 22px rgba(0,0,0,0.18),
-              inset 0 1px 0 rgba(255,255,255,0.2);
+  color: rgba(255,255,255,.94);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
-#settingsOpen span {
-  display: none;
-}
-
-#settingsOpen::before {
-  content: "⚙";
-  font-size: 25px;
+#attachButton {
+  font-size: 29px;
+  font-weight: 300;
   line-height: 1;
 }
 
-#settingsBackdrop {
-  position: fixed;
-  z-index: 10;
-  inset: 0;
-  background: rgba(5,10,22,0.22);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 0.3s ease, visibility 0.3s ease;
+#voiceToggle, #listenToggle { font-size: 0; }
+
+#voiceToggle::before, #listenToggle::before {
+  content: "";
+  display: block;
+  width: 23px;
+  height: 23px;
+  background-color: currentColor;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
 }
 
-#settingsMenu {
-  position: absolute;
-  z-index: 21;
-  top: max(74px, calc(env(safe-area-inset-top) + 62px));
-  left: 16px;
-  width: min(290px, calc(100vw - 32px));
-  padding: 9px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  border: 1px solid rgba(255,255,255,0.28);
-  border-radius: 22px;
-  background: rgba(30,38,58,0.48);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  backdrop-filter: blur(28px) saturate(180%);
-  box-shadow: 0 12px 40px rgba(0,0,0,0.25),
-              inset 0 1px 0 rgba(255,255,255,0.18);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(-10px) scale(0.97);
-  transform-origin: top left;
-  transition: opacity 0.25s ease,
-              transform 0.25s ease,
-              visibility 0.25s ease;
+#voiceToggle::before {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H3v6h3l5 4V5Z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3Cpath d='M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H3v6h3l5 4V5Z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3Cpath d='M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-#settingsMenu button {
-  width: 100%;
-  min-height: 48px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 14px;
-  color: white;
-  background: transparent;
-  font: inherit;
-  font-size: 15px;
-  text-align: left;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+#listenToggle::before {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2' width='6' height='12' rx='3'/%3E%3Cpath d='M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2' width='6' height='12' rx='3'/%3E%3Cpath d='M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-#settingsMenu button:active {
-  background: rgba(255,255,255,0.18);
+/* Активные переключатели получают лёгкий круг */
+#voiceToggle.active, #listenToggle.active,
+#voiceToggle[aria-pressed="true"], #listenToggle[aria-pressed="true"] {
+  background: rgba(255,255,255,.22);
+  border-color: rgba(255,255,255,.35);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(255,255,255,.18), inset 0 0 8px rgba(255,255,255,.08);
 }
 
-#settingsMenu.open {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateY(0) scale(1);
+.message-composer button:active { transform: scale(.94); }
+#send { display: none !important; }
+
+/* Прикреплённые файлы */
+.attached-preview {
+  max-width: 180px;
+  max-height: 180px;
+  display: block;
+  margin-top: 8px;
+  border-radius: 12px;
+  object-fit: contain;
 }
 
-#settingsBackdrop.open {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #settingsMenu,
-  #settingsBackdrop {
-    transition: none;
-  }
-}
-
-/* Подменю выбора образа */
-
-#outfitPicker {
-  position: absolute;
-  z-index: 23;
-  top: max(74px, calc(env(safe-area-inset-top) + 62px));
-  left: 16px;
-  width: min(290px, calc(100vw - 32px));
-  padding: 9px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  border: 1px solid rgba(255,255,255,0.28);
-  border-radius: 22px;
-  background: rgba(30,38,58,0.48);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  backdrop-filter: blur(28px) saturate(180%);
-  box-shadow: 0 12px 40px rgba(0,0,0,0.25),
-              inset 0 1px 0 rgba(255,255,255,0.18);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(-10px) scale(0.97);
-  transform-origin: top left;
-  transition: opacity 0.25s ease,
-              transform 0.25s ease,
-              visibility 0.25s ease;
-}
-
-#outfitPicker button {
-  width: 100%;
-  min-height: 48px;
-  padding: 0 14px;
-  display: flex;
-  flex-direction: row-reverse;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 10px;
-  border: 0;
-  border-radius: 14px;
-  color: white;
-  background: transparent;
-  font: inherit;
-  font-size: 15px;
-  text-align: left;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-#outfitPicker button:active {
-  background: rgba(255,255,255,0.18);
-}
-
-#outfitPicker.open {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateY(0) scale(1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #outfitPicker {
-    transition: none;
-  }
-}
-
-/* Профиль Хикари */
-
-#profileOpen {
-  position: absolute;
-  z-index: 22;
-  top: max(16px, env(safe-area-inset-top));
-  right: 16px;
-  width: 48px;
-  height: 48px;
-  padding: 0;
+.file-preview {
   display: flex;
   align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(255,255,255,.3);
-  border-radius: 50%;
-  color: white;
-  font-size: 25px;
-  background: rgba(255,255,255,.16);
-  -webkit-backdrop-filter: blur(20px) saturate(170%);
-  backdrop-filter: blur(20px) saturate(170%);
-  box-shadow: 0 5px 22px rgba(0,0,0,.18),
-              inset 0 1px 0 rgba(255,255,255,.2);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-#profileBackdrop {
-  position: absolute;
-  z-index: 29;
-  inset: 0;
-  background: rgba(0,0,0,.35);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity .3s ease, visibility .3s ease;
-}
-
-#profileDrawer {
-  position: absolute;
-  z-index: 30;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: min(340px, 88vw);
-  padding: max(24px, env(safe-area-inset-top)) 20px 24px;
-  overflow-y: auto;
-  box-sizing: border-box;
-  color: white;
-  background: rgba(30,30,45,.88);
-  border-left: 1px solid rgba(255,255,255,.18);
-  -webkit-backdrop-filter: blur(22px);
-  backdrop-filter: blur(22px);
-  transform: translateX(105%);
-  visibility: hidden;
-  pointer-events: none;
-  transition: transform .35s ease, visibility .35s ease;
-}
-
-body.profile-open #profileDrawer {
-  transform: translateX(0);
-  visibility: visible;
-  pointer-events: auto;
-}
-
-body.profile-open #profileBackdrop {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
-
-.profile-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 28px;
-}
-
-.profile-head h2 {
-  margin: 0;
-  font-size: 22px;
-}
-
-#profileClose {
-  border: 0;
-  background: transparent;
-  color: white;
-  font-size: 30px;
-  cursor: pointer;
-}
-
-.profile-avatar {
-  width: 112px;
-  height: 112px;
-  margin: 0 auto 28px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid rgba(255,255,255,.45);
-  border-radius: 50%;
-  background: rgba(255,255,255,.1);
-  overflow: hidden;
-  cursor: pointer;
-  font-size: 38px;
-}
-
-.profile-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.profile-card {
-  margin: 14px 0;
-  padding: 18px;
-  border: 1px solid rgba(255,255,255,.16);
-  border-radius: 18px;
-  background: rgba(255,255,255,.09);
-}
-
-.profile-card p {
-  margin: 10px 0 0;
-  opacity: .7;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: #fff;
   font-size: 13px;
 }
 
-#profileAffinityValue {
-  display: block;
-  margin-top: 12px;
-  font-size: 30px;
+.file-preview button {
+  border: 0;
+  color: #fff;
+  background: transparent;
+  font-size: 20px;
 }
 
-.affinity-track {
-  height: 9px;
-  margin-top: 12px;
-  overflow: hidden;
-  border-radius: 10px;
-  background: rgba(255,255,255,.18);
-}
-
-#profileAffinityFill {
-  width: 10%;
-  height: 100%;
-  border-radius: inherit;
-  background: #d99cff;
-  transition: width .4s;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #profileDrawer,
-  #profileBackdrop {
-    transition: none;
-  }
-}
-/* Растягивание окна чата */
-
-.chat-resize-handle {
-  flex: 0 0 18px;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: ns-resize;
-  touch-action: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.chat-resize-handle::after {
-  content: "";
-  width: 38px;
-  height: 4px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.65);
-}
-
-.chat.is-resized #messages {
-  flex: 1 1 auto;
-  max-height: none;
-  min-height: 0;
-}
-
-.chat.is-resizing {
-  transition: none;
-}
-
-.chat.collapsed .chat-resize-handle {
-  display: none;
-}
-
+/* Индикаторы образа */
 .outfit-indicators {
   display: inline-flex;
   align-items: center;
@@ -806,551 +373,205 @@ body.profile-open #profileBackdrop {
   flex-shrink: 0;
 }
 
-.outfit-indicators i.active {
-  background: currentColor;
-}
+.outfit-indicators i.active { background: currentColor; }
 
-#attachButton {
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  font-size: 28px;
-  background: rgba(255,255,255,0.2);
-}
-
-#message {
-  flex: 1;
-  min-width: 0;
-}
-
-#send {
-  display: none !important;
-}
-
-.attached-preview {
-  max-width: 180px;
-  max-height: 180px;
-  display: block;
-  margin-top: 8px;
-  border-radius: 12px;
-  object-fit: contain;
-}
-
-.file-preview {
+/* Кнопка настроек */
+#settingsOpen {
+  position: absolute;
+  z-index: 22;
+  top: max(16px, env(safe-area-inset-top));
+  left: 16px;
+  width: 48px;
+  height: 48px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 8px;
-  color: white;
-  font-size: 13px;
-}
-
-.file-preview button {
-  border: 0;
-  color: white;
-  background: transparent;
-  font-size: 20px;
-}
-/* Единая панель ввода Hikari */
-
-.controls {
-  display: flex;
-  width: 100%;
-  gap: 0;
-  align-items: center;
-}
-
-.message-composer {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  min-width: 0;
-  height: 58px;
-  padding: 5px 7px;
-  gap: 5px;
-
-  background: rgba(255, 255, 255, 0.13);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 35px;
-
+  justify-content: center;
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255,255,255,.16);
   -webkit-backdrop-filter: blur(20px) saturate(170%);
   backdrop-filter: blur(20px) saturate(170%);
-
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.16),
-    0 5px 20px rgba(0,0,0,0.12);
+  box-shadow: 0 5px 22px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* Кнопка добавления изображения */
+#settingsOpen span { display: none; }
+#settingsOpen::before { content: "⚙"; font-size: 25px; line-height: 1; }
 
-.message-composer #attachButton {
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  box-shadow: none;
-  font-size: 32px;
+#settingsBackdrop {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  background: rgba(5,10,22,.22);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .3s ease, visibility .3s ease;
 }
 
-/* Поле текста */
-
-.message-composer #message {
-  flex: 1;
-  min-width: 0;
-  height: 46px;
-  padding: 0 8px;
-  border: none;
-  outline: none;
-  background: transparent;
-  box-shadow: none;
-  font-size: 16px;
-}
-
-/* Голосовые кнопки внутри панели */
-
-.message-composer #voiceToggle,
-.message-composer #listenToggle {
-  position: relative;
-  flex: 0 0 42px;
-  width: 42px;
-  height: 42px;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  box-shadow: none;
-}
-
-/* Включённое состояние */
-
-.message-composer #voiceToggle.active,
-.message-composer #listenToggle.active {
-  background: rgba(255,255,255,0.9);
-  color: #171717;
-}
-
-/* Выключенный микрофон */
-
-.message-composer #listenToggle:not(.active)::after {
-  content: "";
+#settingsMenu, #outfitPicker {
   position: absolute;
-  width: 2px;
-  height: 34px;
-  background: white;
-  transform: rotate(38deg);
-  border-radius: 3px;
+  z-index: 21;
+  top: max(74px, calc(env(safe-area-inset-top) + 62px));
+  left: 16px;
+  width: min(290px, calc(100vw - 32px));
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 22px;
+  background: rgba(30,38,58,.48);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: 0 12px 40px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.18);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-10px) scale(.97);
+  transform-origin: top left;
+  transition: opacity .25s ease, transform .25s ease, visibility .25s ease;
 }
 
-/* Выключенная озвучка */
+#settingsMenu button, #outfitPicker button {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 14px;
+  color: #fff;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
 
-.message-composer #voiceToggle:not(.active)::after {
-  content: "×";
+#outfitPicker button {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+
+#settingsMenu button:active, #outfitPicker button:active {
+  background: rgba(255,255,255,.18);
+}
+
+#settingsMenu.open, #outfitPicker.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+#settingsBackdrop.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+/* Профиль Хикари */
+#profileMenu {
   position: absolute;
-  right: 3px;
-  top: 0;
-  font-size: 17px;
-  color: white;
+  z-index: 21;
+  top: max(74px, calc(env(safe-area-inset-top) + 62px));
+  right: 16px;
+  width: min(290px, calc(100vw - 32px));
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 22px;
+  color: #fff;
+  background: rgba(30,38,58,.48);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: 0 12px 40px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.18);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-10px) scale(.97);
+  transform-origin: top right;
+  transition: opacity .25s ease, transform .25s ease, visibility .25s ease;
 }
 
-/* Убираем отдельные рамки у кнопок */
-
-.message-composer button:active {
-  transform: scale(0.94);
+#profileMenu.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
 }
 
-@media (max-width: 380px) {
+#profileMenu button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 13px;
+  color: #fff;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+#profileMenu button:active {
+  background: rgba(255,255,255,.18);
+}
+
+/* Адаптация для узких экранов */
+@media (max-width: 480px) {
+  .chat {
+    left: 8px;
+    right: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    padding: 10px;
+    border-radius: 24px;
+  }
+
+  .chat.collapsed {
+    left: auto;
+    right: 12px;
+    width: auto;
+    padding: 11px 18px;
+  }
+
+  #messages { max-height: 23vh; }
+
   .message-composer {
-    height: 54px;
-    padding: 4px;
-    gap: 2px;
+    min-height: 50px;
+    padding: 3px 6px;
+    gap: 4px;
   }
 
-  .message-composer #attachButton {
-    flex-basis: 38px;
-    width: 38px;
+  #message {
+    height: 40px;
+    font-size: 16px;
   }
 
-  .message-composer #voiceToggle,
-  .message-composer #listenToggle {
-    flex-basis: 36px;
-    width: 36px;
-    height: 36px;
-  }
-} 
-/* Финальный вид панели ввода Hikari */
-
-.controls {
-  width: 100% !important;
-  display: flex !important;
-  gap: 0 !important;
-}
-
-.message-composer {
-  width: 100% !important;
-  height: 66px !important;
-  padding: 5px 12px !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-
-  background: #202020 !important;
-  border: 1px solid rgba(255,255,255,0.10) !important;
-  border-radius: 999px !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-/* Плюс */
-.message-composer #attachButton {
-  flex: 0 0 48px !important;
-  width: 48px !important;
-  height: 48px !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 50% !important;
-  background: transparent !important;
-  color: white !important;
-  font-size: 40px !important;
-  font-weight: 300 !important;
-  box-shadow: none !important;
-}
-
-/* Поле сообщения — без внутренней плашки */
-.message-composer #message {
-  flex: 1 1 auto !important;
-  width: 0 !important;
-  min-width: 0 !important;
-  height: 52px !important;
-  padding: 0 5px !important;
-
-  color: white !important;
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  outline: none !important;
-  font-size: 19px !important;
-}
-
-.message-composer #message::placeholder {
-  color: #888 !important;
-  opacity: 1 !important;
-}
-
-/* Круглые переключатели */
-.message-composer #voiceToggle,
-.message-composer #listenToggle {
-  position: relative !important;
-  flex: 0 0 48px !important;
-  width: 48px !important;
-  height: 48px !important;
-  padding: 0 !important;
-
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-
-  border: 2px solid white !important;
-  border-radius: 50% !important;
-  background: transparent !important;
-  color: white !important;
-  box-shadow: none !important;
-  font-size: 0 !important;
-}
-
-/* Иконки */
-.message-composer #voiceToggle::before,
-.message-composer #listenToggle::before {
-  width: 29px !important;
-  height: 29px !important;
-  background-color: currentColor !important;
-}
-
-/* Включено: белый круг и чёрная иконка */
-.message-composer #voiceToggle.active,
-.message-composer #listenToggle.active {
-  background: white !important;
-  color: #111 !important;
-  border-color: white !important;
-}
-
-/* Выключено: чёрный круг и белая иконка */
-.message-composer #voiceToggle:not(.active),
-.message-composer #listenToggle:not(.active) {
-  background: #080808 !important;
-  color: white !important;
-}
-
-/* Крестик на динамике */
-.message-composer #voiceToggle:not(.active)::after {
-  content: "×" !important;
-  position: absolute !important;
-  top: -3px !important;
-  right: -2px !important;
-  font-size: 23px !important;
-  color: white !important;
-}
-
-/* Перечёркнутый микрофон */
-.message-composer #listenToggle:not(.active)::after {
-  content: "" !important;
-  position: absolute !important;
-  width: 2px !important;
-  height: 37px !important;
-  background: white !important;
-  transform: rotate(38deg) !important;
-  border-radius: 2px !important;
-}
-
-.message-composer button:active {
-  transform: scale(0.94);
-}
-
-@media (max-width: 380px) {
-  .message-composer {
-    height: 60px !important;
-    padding: 4px 8px !important;
-    gap: 5px !important;
+  #attachButton, #voiceToggle, #listenToggle {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
   }
 
-  .message-composer #voiceToggle,
-  .message-composer #listenToggle {
-    flex-basis: 42px !important;
-    width: 42px !important;
-    height: 42px !important;
-  }
-
-  .message-composer #attachButton {
-    flex-basis: 40px !important;
-    width: 40px !important;
+  #settingsOpen {
+    width: 44px;
+    height: 44px;
   }
 }
-/* HIKARI — компактная стеклянная панель ввода */
 
-.message-composer {
-  height: 56px !important;
-  padding: 4px 10px !important;
-  gap: 7px !important;
-
-  background: rgba(225, 230, 255, 0.10) !important;
-  border: 1px solid rgba(255, 255, 255, 0.22) !important;
-  border-radius: 999px !important;
-
-  -webkit-backdrop-filter: blur(26px) saturate(165%) !important;
-  backdrop-filter: blur(26px) saturate(165%) !important;
-
-  box-shadow:
-    inset 0 1px 1px rgba(255,255,255,0.18),
-    0 4px 18px rgba(0,0,0,0.10) !important;
-}
-
-/* Кнопка плюс */
-.message-composer #attachButton {
-  flex: 0 0 36px !important;
-  width: 36px !important;
-  height: 36px !important;
-  font-size: 30px !important;
-  font-weight: 300 !important;
-  background: transparent !important;
-  border: none !important;
-  color: white !important;
-}
-
-/* Текст */
-.message-composer #message {
-  height: 44px !important;
-  font-size: 16px !important;
-  padding: 0 5px !important;
-  background: transparent !important;
-  border: none !important;
-  color: white !important;
-}
-
-.message-composer #message::placeholder {
-  color: rgba(255,255,255,0.65) !important;
-}
-
-/* Иконки без кругов в обычном состоянии */
-.message-composer #voiceToggle,
-.message-composer #listenToggle {
-  flex: 0 0 36px !important;
-  width: 36px !important;
-  height: 36px !important;
-  padding: 0 !important;
-
-  background: transparent !important;
-  border: 1px solid transparent !important;
-  border-radius: 50% !important;
-  box-shadow: none !important;
-
-  color: rgba(255,255,255,0.92) !important;
-  transition: background .2s ease, border-color .2s ease,
-              transform .2s ease !important;
-}
-
-/* Компактные контурные значки */
-.message-composer #voiceToggle::before,
-.message-composer #listenToggle::before {
-  width: 24px !important;
-  height: 24px !important;
-  background-color: currentColor !important;
-}
-
-/* Круг появляется только при включении */
-.message-composer #voiceToggle.active,
-.message-composer #listenToggle.active {
-  background: rgba(255,255,255,0.20) !important;
-  border-color: rgba(255,255,255,0.24) !important;
-  color: white !important;
-  box-shadow: inset 0 1px 2px rgba(255,255,255,0.12) !important;
-}
-
-/* Выключенный динамик */
-.message-composer #voiceToggle:not(.active)::after {
-  content: "×" !important;
-  position: absolute !important;
-  top: -3px !important;
-  right: -1px !important;
-  font-size: 17px !important;
-  line-height: 1 !important;
-  color: white !important;
-}
-
-/* Выключенный микрофон */
-.message-composer #listenToggle:not(.active)::after {
-  content: "" !important;
-  position: absolute !important;
-  width: 2px !important;
-  height: 29px !important;
-  background: white !important;
-  transform: rotate(38deg) !important;
-  border-radius: 2px !important;
-}
-
-/* Нажатие */
-.message-composer button:active {
-  transform: scale(0.91) !important;
-}
-
-@media (max-width: 380px) {
-  .message-composer {
-    height: 52px !important;
-    padding: 3px 7px !important;
-    gap: 4px !important;
+/* Уменьшение анимации по настройкам устройства */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
   }
-
-  .message-composer #voiceToggle,
-  .message-composer #listenToggle {
-    flex-basis: 34px !important;
-    width: 34px !important;
-    height: 34px !important;
-  }
-
-  .message-composer #attachButton {
-    flex-basis: 34px !important;
-    width: 34px !important;
-  }
-}
-/* Чистые иконки без крестиков и перечёркиваний */
-
-.message-composer #voiceToggle::after,
-.message-composer #listenToggle::after {
-  content: none !important;
-  display: none !important;
-}
-
-/* Неактивные иконки */
-.message-composer #voiceToggle:not(.active),
-.message-composer #listenToggle:not(.active) {
-  background: transparent !important;
-  border-color: transparent !important;
-  color: #fff !important;
-  box-shadow: none !important;
-}
-
-/* Активные иконки */
-.message-composer #voiceToggle.active,
-.message-composer #listenToggle.active {
-  background: rgba(255,255,255,0.22) !important;
-  border: 1px solid rgba(255,255,255,0.4) !important;
-  border-radius: 50% !important;
-  color: #fff !important;
-  box-shadow:
-    0 0 12px rgba(255,255,255,0.18),
-    inset 0 0 8px rgba(255,255,255,0.08) !important;
-}
-/* Исправление свёрнутого чата */
-.chat.collapsed .controls {
-  display: none !important;
-}
-
-.chat.collapsed #messages,
-.chat.collapsed .chat-resize-handle {
-  display: none !important;
-}
-
-/* При сворачивании остаётся только надпись */
-.chat.collapsed::after {
-  content: "Открыть чат 💬" !important;
-}
-
-/* Единый фон поля ввода */
-.message-composer #message {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  outline: none !important;
-  border-radius: 0 !important;
-}
-
-/* Иконки без кругов до нажатия */
-.message-composer #voiceToggle:not(.active),
-.message-composer #listenToggle:not(.active) {
-  background: transparent !important;
-  border: 1px solid transparent !important;
-  box-shadow: none !important;
-}
-
-/* Круг только у активной кнопки */
-.message-composer #voiceToggle.active,
-.message-composer #listenToggle.active {
-  background: rgba(255,255,255,0.22) !important;
-  border: 1px solid rgba(255,255,255,0.35) !important;
-  border-radius: 50% !important;
-}
-/* Единая стеклянная поверхность без внутренних прямоугольников */
-
-.chat .message-composer {
-  background: rgba(220, 220, 255, 0.13) !important;
-  border: 1px solid rgba(255, 255, 255, 0.24) !important;
-  box-shadow:
-    inset 0 1px 2px rgba(255,255,255,0.12),
-    0 4px 18px rgba(0,0,0,0.08) !important;
-}
-
-/* Поле текста полностью прозрачно */
-.chat .message-composer input#message {
-  -webkit-appearance: none !important;
-  appearance: none !important;
-  background: transparent !important;
-  background-color: transparent !important;
-  border: 0 !important;
-  outline: 0 !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-}
-
-/* При нажатии на поле не появляется отдельная подложка */
-.chat .message-composer input#message:focus {
-  background: transparent !important;
-  box-shadow: none !important;
-  outline: none !important;
-}
-
-/* Цвет подсказки */
-.chat .message-composer input#message::placeholder {
-  color: rgba(255,255,255,0.68) !important;
-  opacity: 1 !important;
 }
