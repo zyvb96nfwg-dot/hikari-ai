@@ -891,7 +891,7 @@ body.profile-open #profileBackdrop {
 
 body.hikari-keyboard-open .chat:not(.collapsed) {
   bottom: calc(var(--hikari-keyboard-height, 290px) + 8px);
-  max-height: calc(100dvh - var(--hikari-keyboard-height, 290px) - 124px);
+  max-height: calc(100dvh - var(--hikari-keyboard-height, 290px) - 84px);
 }
 
 /* Переключатели языка и цифр находятся в нижнем ряду */
