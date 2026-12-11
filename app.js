@@ -2331,24 +2331,25 @@ if (chatPanel && resizeHandle) {
   resizeHandle.addEventListener('pointercancel', stopResize);
 }
 
-// ===== HIKARI CUSTOM KEYBOARD LOGIC =====
+
+// ===== HIKARI CUSTOM KEYBOARD v2 =====
 
 (() => {
-  const messageInput = document.getElementById('message');
+  const input = document.getElementById('message');
   const keyboard = document.getElementById('hikariKeyboard');
-  const keyboardKeys = document.getElementById('keyboardKeys');
+  const keysContainer = document.getElementById('keyboardKeys');
 
-  if (!messageInput || !keyboard || !keyboardKeys) {
-    console.warn('Hikari keyboard: required elements not found');
-    return;
-  }
-
+  if (!input || !keyboard || !keysContainer) return;
   if (keyboard.dataset.initialized === 'true') return;
+
   keyboard.dataset.initialized = 'true';
+
+  const chat = input.closest('.chat') || document.querySelector('.chat');
 
   let language = 'ru';
   let numbersMode = false;
   let shiftActive = false;
+  let hideTimer = null;
 
   const layouts = {
     ru: [
@@ -2364,47 +2365,66 @@ if (chatPanel && resizeHandle) {
     numbers: [
       '1 2 3 4 5 6 7 8 9 0',
       '- / : ; ( ) $ & @ "',
-      '. , ? ! \''
+      '. , ? !'
     ]
   };
 
+  function chatIsCollapsed() {
+    return !!chat?.classList.contains('collapsed');
+  }
+
   function showKeyboard() {
+    if (chatIsCollapsed()) return;
+
+    clearTimeout(hideTimer);
+
     keyboard.hidden = false;
-    keyboard.scrollIntoView({
-      behavior: 'smooth',
-      block: 'nearest'
+
+    requestAnimationFrame(() => {
+      keyboard.classList.add('is-visible');
     });
   }
 
   function hideKeyboard() {
-    keyboard.hidden = true;
-    messageInput.blur();
+    keyboard.classList.remove('is-visible');
+
+    hideTimer = setTimeout(() => {
+      keyboard.hidden = true;
+    }, 230);
+
+    input.blur();
+  }
+
+  function syncKeyboard() {
+    if (chatIsCollapsed()) {
+      hideKeyboard();
+    }
   }
 
   function insertText(text) {
-    const start = messageInput.selectionStart ?? messageInput.value.length;
-    const end = messageInput.selectionEnd ?? start;
+    if (chatIsCollapsed()) return;
 
-    messageInput.value =
-      messageInput.value.slice(0, start) +
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? start;
+
+    input.value =
+      input.value.slice(0, start) +
       text +
-      messageInput.value.slice(end);
+      input.value.slice(end);
 
     const cursor = start + text.length;
 
-    messageInput.focus({ preventScroll: true });
-
     try {
-      messageInput.setSelectionRange(cursor, cursor);
+      input.setSelectionRange(cursor, cursor);
     } catch (_) {}
 
-    messageInput.dispatchEvent(
-      new Event('input', { bubbles: true })
-    );
+    input.dispatchEvent(new Event('input', {
+      bubbles: true
+    }));
   }
 
   function renderKeyboard() {
-    keyboardKeys.replaceChildren();
+    keysContainer.replaceChildren();
 
     const rows = numbersMode
       ? layouts.numbers
@@ -2428,51 +2448,77 @@ if (chatPanel && resizeHandle) {
         rowElement.appendChild(button);
       });
 
-      keyboardKeys.appendChild(rowElement);
+      keysContainer.appendChild(rowElement);
     });
 
-    const bottomRow = document.createElement('div');
-    bottomRow.className = 'keyboard-row keyboard-bottom-row';
+    const bottom = document.createElement('div');
+    bottom.className = 'keyboard-row keyboard-bottom-row';
 
-    const shiftButton = document.createElement('button');
-    shiftButton.type = 'button';
-    shiftButton.textContent = '⇧';
-    shiftButton.dataset.kbAction = 'shift';
+    const shift = document.createElement('button');
+    shift.type = 'button';
+    shift.textContent = '⇧';
+    shift.dataset.kbAction = 'shift';
 
-    const spaceButton = document.createElement('button');
-    spaceButton.type = 'button';
-    spaceButton.className = 'keyboard-space';
-    spaceButton.textContent = 'Пробел';
-    spaceButton.dataset.kbAction = 'space';
+    const space = document.createElement('button');
+    space.type = 'button';
+    space.textContent = 'Пробел';
+    space.className = 'keyboard-space';
+    space.dataset.kbAction = 'space';
 
-    const backspaceButton = document.createElement('button');
-    backspaceButton.type = 'button';
-    backspaceButton.textContent = '⌫';
-    backspaceButton.dataset.kbAction = 'backspace';
+    const backspace = document.createElement('button');
+    backspace.type = 'button';
+    backspace.textContent = '⌫';
+    backspace.dataset.kbAction = 'backspace';
 
-    const enterButton = document.createElement('button');
-    enterButton.type = 'button';
-    enterButton.textContent = '↵';
-    enterButton.dataset.kbAction = 'enter';
+    const enter = document.createElement('button');
+    enter.type = 'button';
+    enter.textContent = '↵';
+    enter.dataset.kbAction = 'enter';
 
-    bottomRow.append(
-      shiftButton,
-      spaceButton,
-      backspaceButton,
-      enterButton
-    );
-
-    keyboardKeys.appendChild(bottomRow);
+    bottom.append(shift, space, backspace, enter);
+    keysContainer.appendChild(bottom);
   }
 
-  // Не вызываем системную клавиатуру iPhone
-  messageInput.readOnly = true;
-  messageInput.setAttribute('inputmode', 'none');
+  function deleteCharacter() {
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? start;
 
-  messageInput.addEventListener('focus', showKeyboard);
-  messageInput.addEventListener('click', showKeyboard);
+    if (start === end && start > 0) {
+      input.setSelectionRange(start - 1, end);
+    }
 
-  // Не позволяем кнопкам клавиатуры убирать фокус с поля
+    const from = input.selectionStart;
+    const to = input.selectionEnd;
+
+    if (from === to) return;
+
+    input.value =
+      input.value.slice(0, from) +
+      input.value.slice(to);
+
+    input.setSelectionRange(from, from);
+
+    input.dispatchEvent(new Event('input', {
+      bubbles: true
+    }));
+  }
+
+  // Отключаем системную клавиатуру
+  input.readOnly = true;
+  input.setAttribute('inputmode', 'none');
+
+  // Начальное состояние — клавиатура скрыта
+  keyboard.classList.remove('is-visible');
+  keyboard.hidden = true;
+
+  // Открываем только по нажатию на поле
+  input.addEventListener('click', showKeyboard);
+
+  input.addEventListener('focus', () => {
+    if (!chatIsCollapsed()) showKeyboard();
+  });
+
+  // Не теряем фокус при нажатии клавиш
   keyboard.addEventListener('pointerdown', event => {
     if (event.target.closest('button')) {
       event.preventDefault();
@@ -2488,10 +2534,12 @@ if (chatPanel && resizeHandle) {
 
     if (key !== undefined) {
       insertText(key);
+
       if (shiftActive) {
         shiftActive = false;
         renderKeyboard();
       }
+
       return;
     }
 
@@ -2518,39 +2566,22 @@ if (chatPanel && resizeHandle) {
         insertText(' ');
         break;
 
-      case 'backspace': {
-        const start = messageInput.selectionStart ?? messageInput.value.length;
-        const end = messageInput.selectionEnd ?? start;
-
-        if (start === end && start > 0) {
-          messageInput.setSelectionRange(start - 1, end);
-        }
-
-        if (start > 0 || end > start) {
-          const from = messageInput.selectionStart;
-          const to = messageInput.selectionEnd;
-
-          messageInput.value =
-            messageInput.value.slice(0, from) +
-            messageInput.value.slice(to);
-
-          messageInput.setSelectionRange(from, from);
-          messageInput.dispatchEvent(
-            new Event('input', { bubbles: true })
-          );
-        }
+      case 'backspace':
+        deleteCharacter();
         break;
-      }
 
       case 'enter':
-        messageInput.dispatchEvent(
-          new KeyboardEvent('keydown', {
+        // Используем существующую отправку приложения
+        if (input.form) {
+          input.form.requestSubmit();
+        } else {
+          input.dispatchEvent(new KeyboardEvent('keydown', {
             key: 'Enter',
             code: 'Enter',
             bubbles: true,
             cancelable: true
-          })
-        );
+          }));
+        }
         break;
 
       case 'hide':
@@ -2559,7 +2590,36 @@ if (chatPanel && resizeHandle) {
     }
   });
 
+  // Скрываем при отправке формы
+  if (input.form) {
+    input.form.addEventListener('submit', hideKeyboard, true);
+  }
+
+  // Следим за сворачиванием и раскрытием чата
+  if (chat) {
+    const chatObserver = new MutationObserver(syncKeyboard);
+
+    chatObserver.observe(chat, {
+      attributes: true,
+      attributeFilter: ['class', 'style', 'hidden']
+    });
+  }
+
+  // Скрываем после добавления отправленного сообщения
+  const messages = document.getElementById('messages');
+
+  if (messages) {
+    const messageObserver = new MutationObserver(() => {
+      hideKeyboard();
+    });
+
+    messageObserver.observe(messages, {
+      childList: true
+    });
+  }
+
   renderKeyboard();
 
-  console.log('Hikari custom keyboard initialized');
+  console.log('Hikari keyboard v2 ready');
 })();
+
