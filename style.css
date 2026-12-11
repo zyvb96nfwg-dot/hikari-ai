@@ -347,21 +347,80 @@ body {
   }
 }
 
-/* Значки озвучки и микрофона */
-
-#voiceToggle,
-#listenToggle {
+/* Круглые кнопки управления звуком */
+.message-composer #voiceToggle,
+.message-composer #listenToggle {
+  position: relative;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #111;
+  color: white;
+  box-shadow: none;
   font-size: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-#voiceToggle::before {
-  content: "🔊";
-  font-size: 18px;
+/* Контурные иконки */
+.message-composer #voiceToggle::before,
+.message-composer #listenToggle::before {
+  content: "";
+  display: block;
+  width: 32px;
+  height: 32px;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
 }
 
-#listenToggle::before {
-  content: "🎙️";
-  font-size: 18px;
+/* Динамик */
+.message-composer #voiceToggle::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3Cpath d='M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3Cpath d='M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E");
+}
+
+/* Микрофон */
+.message-composer #listenToggle::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2' width='6' height='13' rx='3'/%3E%3Cpath d='M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2' width='6' height='13' rx='3'/%3E%3Cpath d='M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8'/%3E%3C/svg%3E");
+}
+
+/* Включено */
+.message-composer #voiceToggle.active,
+.message-composer #listenToggle.active {
+  background: #fff;
+  color: #111;
+}
+
+/* Выключенный динамик — крестик */
+.message-composer #voiceToggle:not(.active)::after {
+  content: "×";
+  position: absolute;
+  right: 1px;
+  top: -3px;
+  font-size: 22px;
+  font-weight: 400;
+  color: white;
+}
+
+/* Выключенный микрофон — диагональная черта */
+.message-composer #listenToggle:not(.active)::after {
+  content: "";
+  position: absolute;
+  width: 2px;
+  height: 42px;
+  background: white;
+  transform: rotate(38deg);
+  border-radius: 2px;
 }
 
 /* Настройки */
@@ -918,4 +977,4 @@ body.profile-open #profileBackdrop {
     width: 36px;
     height: 36px;
   }
-}
+} 
