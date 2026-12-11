@@ -1281,3 +1281,42 @@ body.profile-open #profileBackdrop {
     0 0 12px rgba(255,255,255,0.18),
     inset 0 0 8px rgba(255,255,255,0.08) !important;
 }
+/* Исправление свёрнутого чата */
+.chat.collapsed .controls {
+  display: none !important;
+}
+
+.chat.collapsed #messages,
+.chat.collapsed .chat-resize-handle {
+  display: none !important;
+}
+
+/* При сворачивании остаётся только надпись */
+.chat.collapsed::after {
+  content: "Открыть чат 💬" !important;
+}
+
+/* Единый фон поля ввода */
+.message-composer #message {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  border-radius: 0 !important;
+}
+
+/* Иконки без кругов до нажатия */
+.message-composer #voiceToggle:not(.active),
+.message-composer #listenToggle:not(.active) {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+}
+
+/* Круг только у активной кнопки */
+.message-composer #voiceToggle.active,
+.message-composer #listenToggle.active {
+  background: rgba(255,255,255,0.22) !important;
+  border: 1px solid rgba(255,255,255,0.35) !important;
+  border-radius: 50% !important;
+}
