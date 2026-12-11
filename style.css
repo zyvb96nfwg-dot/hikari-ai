@@ -742,100 +742,122 @@ body.profile-open #profileBackdrop {
   }
 }
 
-/* ===== HIKARI CUSTOM KEYBOARD ===== */
+/* ===== HIKARI GLASS KEYBOARD v2 ===== */
 
 .hikari-keyboard {
+  position: fixed;
+  z-index: 9999;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
   width: 100%;
-  padding: 12px 8px calc(12px + env(safe-area-inset-bottom));
-  background: rgba(18, 20, 29, 0.96);
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  padding: 12px 9px calc(14px + env(safe-area-inset-bottom));
+
   box-sizing: border-box;
+
+  background: rgba(215, 225, 245, 0.13);
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 22px 22px 0 0;
+
+  backdrop-filter: blur(35px) saturate(180%);
+  -webkit-backdrop-filter: blur(35px) saturate(180%);
+
+  box-shadow:
+    0 -10px 40px rgba(0, 0, 0, 0.16),
+    inset 0 1px rgba(255, 255, 255, 0.18);
+
+  opacity: 0;
+  transform: translateY(105%);
+  pointer-events: none;
+
+  transition:
+    transform 0.26s cubic-bezier(0.2, 0.75, 0.25, 1),
+    opacity 0.2s ease;
+
   user-select: none;
   -webkit-user-select: none;
-  animation: hikariKeyboardIn 0.22s ease-out;
 }
 
 .hikari-keyboard[hidden] {
   display: none !important;
 }
 
-@keyframes hikariKeyboardIn {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.hikari-keyboard.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
 }
 
 .keyboard-toolbar {
   display: flex;
   justify-content: space-between;
-  gap: 9px;
-  margin-bottom: 12px;
+  gap: 12px;
+  margin-bottom: 13px;
 }
 
 .keyboard-toolbar button,
 .keyboard-row button {
-  min-width: 0;
-  min-height: 43px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.09);
-  color: rgba(255, 255, 255, 0.95);
-  font-size: 17px;
+  color: rgba(255, 255, 255, 0.96);
   font-family: inherit;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+  font-weight: 400;
+
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.19);
+
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.13),
+    0 3px 8px rgba(0, 0, 0, 0.10);
+
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
 
 .keyboard-toolbar button {
-  padding: 0 17px;
-  font-size: 13px;
+  min-width: 62px;
+  height: 45px;
+  border-radius: 14px;
+  font-size: 15px;
 }
 
 .keyboard-keys {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
 }
 
 .keyboard-row {
   display: flex;
   justify-content: center;
-  gap: 4px;
+  gap: 5px;
   width: 100%;
 }
 
 .keyboard-row button {
   flex: 1;
+  min-width: 0;
+  height: 49px;
   padding: 0 2px;
+  border-radius: 11px;
+  font-size: 19px;
+}
+
+.keyboard-bottom-row {
+  margin-top: 4px;
+}
+
+.keyboard-bottom-row .keyboard-space {
+  flex: 4;
+  font-size: 14px;
 }
 
 .keyboard-row button:active,
 .keyboard-toolbar button:active {
-  background: rgba(255, 255, 255, 0.23);
-  transform: scale(0.96);
-}
-
-.keyboard-bottom-row {
-  margin-top: 3px;
-}
-
-.keyboard-bottom-row .keyboard-space {
-  flex: 5;
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.75);
-}
-
-.keyboard-bottom-row button:first-child,
-.keyboard-bottom-row button:last-child {
-  flex: 1;
+  background: rgba(255, 255, 255, 0.30);
+  transform: scale(0.95);
 }
 
 @media (max-width: 380px) {
@@ -844,7 +866,7 @@ body.profile-open #profileBackdrop {
   }
 
   .keyboard-row button {
-    min-height: 40px;
-    font-size: 15px;
+    height: 44px;
+    font-size: 17px;
   }
 }
