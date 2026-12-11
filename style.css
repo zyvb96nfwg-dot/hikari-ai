@@ -1127,3 +1127,129 @@ body.profile-open #profileBackdrop {
     width: 40px !important;
   }
 }
+/* HIKARI — компактная стеклянная панель ввода */
+
+.message-composer {
+  height: 56px !important;
+  padding: 4px 10px !important;
+  gap: 7px !important;
+
+  background: rgba(225, 230, 255, 0.10) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: 999px !important;
+
+  -webkit-backdrop-filter: blur(26px) saturate(165%) !important;
+  backdrop-filter: blur(26px) saturate(165%) !important;
+
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,0.18),
+    0 4px 18px rgba(0,0,0,0.10) !important;
+}
+
+/* Кнопка плюс */
+.message-composer #attachButton {
+  flex: 0 0 36px !important;
+  width: 36px !important;
+  height: 36px !important;
+  font-size: 30px !important;
+  font-weight: 300 !important;
+  background: transparent !important;
+  border: none !important;
+  color: white !important;
+}
+
+/* Текст */
+.message-composer #message {
+  height: 44px !important;
+  font-size: 16px !important;
+  padding: 0 5px !important;
+  background: transparent !important;
+  border: none !important;
+  color: white !important;
+}
+
+.message-composer #message::placeholder {
+  color: rgba(255,255,255,0.65) !important;
+}
+
+/* Иконки без кругов в обычном состоянии */
+.message-composer #voiceToggle,
+.message-composer #listenToggle {
+  flex: 0 0 36px !important;
+  width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 50% !important;
+  box-shadow: none !important;
+
+  color: rgba(255,255,255,0.92) !important;
+  transition: background .2s ease, border-color .2s ease,
+              transform .2s ease !important;
+}
+
+/* Компактные контурные значки */
+.message-composer #voiceToggle::before,
+.message-composer #listenToggle::before {
+  width: 24px !important;
+  height: 24px !important;
+  background-color: currentColor !important;
+}
+
+/* Круг появляется только при включении */
+.message-composer #voiceToggle.active,
+.message-composer #listenToggle.active {
+  background: rgba(255,255,255,0.20) !important;
+  border-color: rgba(255,255,255,0.24) !important;
+  color: white !important;
+  box-shadow: inset 0 1px 2px rgba(255,255,255,0.12) !important;
+}
+
+/* Выключенный динамик */
+.message-composer #voiceToggle:not(.active)::after {
+  content: "×" !important;
+  position: absolute !important;
+  top: -3px !important;
+  right: -1px !important;
+  font-size: 17px !important;
+  line-height: 1 !important;
+  color: white !important;
+}
+
+/* Выключенный микрофон */
+.message-composer #listenToggle:not(.active)::after {
+  content: "" !important;
+  position: absolute !important;
+  width: 2px !important;
+  height: 29px !important;
+  background: white !important;
+  transform: rotate(38deg) !important;
+  border-radius: 2px !important;
+}
+
+/* Нажатие */
+.message-composer button:active {
+  transform: scale(0.91) !important;
+}
+
+@media (max-width: 380px) {
+  .message-composer {
+    height: 52px !important;
+    padding: 3px 7px !important;
+    gap: 4px !important;
+  }
+
+  .message-composer #voiceToggle,
+  .message-composer #listenToggle {
+    flex-basis: 34px !important;
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  .message-composer #attachButton {
+    flex-basis: 34px !important;
+    width: 34px !important;
+  }
+}
