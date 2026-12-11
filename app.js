@@ -2332,19 +2332,27 @@ if (chatPanel && resizeHandle) {
 }
 
 
-// ===== HIKARI CUSTOM KEYBOARD v2 =====
+
+// ===== HIKARI GLASS KEYBOARD v3 =====
 
 (() => {
   const input = document.getElementById('message');
   const keyboard = document.getElementById('hikariKeyboard');
   const keysContainer = document.getElementById('keyboardKeys');
 
-  if (!input || !keyboard || !keysContainer) return;
-  if (keyboard.dataset.initialized === 'true') return;
+  if (!input || !keyboard || !keysContainer) {
+    console.warn('Hikari keyboard: elements not found');
+    return;
+  }
 
+  if (keyboard.dataset.initialized === 'true') return;
   keyboard.dataset.initialized = 'true';
 
-  const chat = input.closest('.chat') || document.querySelector('.chat');
+  const chat = document.querySelector('.chat');
+  if (!chat) return;
+
+  // Переносим клавиатуру за пределы стеклянного контейнера чата.
+  document.body.appendChild(keyboard);
 
   let language = 'ru';
   let numbersMode = false;
@@ -2369,58 +2377,46 @@ if (chatPanel && resizeHandle) {
     ]
   };
 
-  function chatIsCollapsed() {
-    return !!chat?.classList.contains('collapsed');
+  function updateChatPosition() {
+    if (keyboard.hidden) return;
+
+    const height = keyboard.getBoundingClientRect().height;
+
+    document.documentElement.style.setProperty(
+      '--hikari-keyboard-height',
+      `${height}px`
+    );
   }
 
   function showKeyboard() {
-    if (chatIsCollapsed()) return;
+    if (chat.classList.contains('collapsed')) return;
 
     clearTimeout(hideTimer);
 
     keyboard.hidden = false;
+    document.body.classList.add('hikari-keyboard-open');
 
     requestAnimationFrame(() => {
+      updateChatPosition();
       keyboard.classList.add('is-visible');
     });
   }
 
   function hideKeyboard() {
     keyboard.classList.remove('is-visible');
+    document.body.classList.remove('hikari-keyboard-open');
+
+    document.documentElement.style.removeProperty(
+      '--hikari-keyboard-height'
+    );
+
+    clearTimeout(hideTimer);
 
     hideTimer = setTimeout(() => {
       keyboard.hidden = true;
-    }, 230);
+    }, 280);
 
     input.blur();
-  }
-
-  function syncKeyboard() {
-    if (chatIsCollapsed()) {
-      hideKeyboard();
-    }
-  }
-
-  function insertText(text) {
-    if (chatIsCollapsed()) return;
-
-    const start = input.selectionStart ?? input.value.length;
-    const end = input.selectionEnd ?? start;
-
-    input.value =
-      input.value.slice(0, start) +
-      text +
-      input.value.slice(end);
-
-    const cursor = start + text.length;
-
-    try {
-      input.setSelectionRange(cursor, cursor);
-    } catch (_) {}
-
-    input.dispatchEvent(new Event('input', {
-      bubbles: true
-    }));
   }
 
   function renderKeyboard() {
@@ -2477,6 +2473,30 @@ if (chatPanel && resizeHandle) {
 
     bottom.append(shift, space, backspace, enter);
     keysContainer.appendChild(bottom);
+
+    if (!keyboard.hidden) {
+      requestAnimationFrame(updateChatPosition);
+    }
+  }
+
+  function insertText(text) {
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? start;
+
+    input.value =
+      input.value.slice(0, start) +
+      text +
+      input.value.slice(end);
+
+    const cursor = start + text.length;
+
+    try {
+      input.setSelectionRange(cursor, cursor);
+    } catch (_) {}
+
+    input.dispatchEvent(new Event('input', {
+      bubbles: true
+    }));
   }
 
   function deleteCharacter() {
@@ -2503,22 +2523,22 @@ if (chatPanel && resizeHandle) {
     }));
   }
 
-  // Отключаем системную клавиатуру
+  // Не вызываем системную клавиатуру iPhone.
   input.readOnly = true;
   input.setAttribute('inputmode', 'none');
 
-  // Начальное состояние — клавиатура скрыта
-  keyboard.classList.remove('is-visible');
   keyboard.hidden = true;
+  keyboard.classList.remove('is-visible');
 
-  // Открываем только по нажатию на поле
   input.addEventListener('click', showKeyboard);
 
   input.addEventListener('focus', () => {
-    if (!chatIsCollapsed()) showKeyboard();
+    if (!chat.classList.contains('collapsed')) {
+      showKeyboard();
+    }
   });
 
-  // Не теряем фокус при нажатии клавиш
+  // Нажатия по клавиатуре не должны убирать фокус.
   keyboard.addEventListener('pointerdown', event => {
     if (event.target.closest('button')) {
       event.preventDefault();
@@ -2570,8 +2590,12 @@ if (chatPanel && resizeHandle) {
         deleteCharacter();
         break;
 
+      case 'hide':
+        hideKeyboard();
+        break;
+
       case 'enter':
-        // Используем существующую отправку приложения
+        // Используем существующую отправку приложения.
         if (input.form) {
           input.form.requestSubmit();
         } else {
@@ -2583,34 +2607,32 @@ if (chatPanel && resizeHandle) {
           }));
         }
         break;
-
-      case 'hide':
-        hideKeyboard();
-        break;
     }
   });
 
-  // Скрываем при отправке формы
+  // Скрытие при отправке формы.
   if (input.form) {
     input.form.addEventListener('submit', hideKeyboard, true);
   }
 
-  // Следим за сворачиванием и раскрытием чата
-  if (chat) {
-    const chatObserver = new MutationObserver(syncKeyboard);
+  // Скрытие при сворачивании чата.
+  const chatObserver = new MutationObserver(() => {
+    if (chat.classList.contains('collapsed')) {
+      hideKeyboard();
+    }
+  });
 
-    chatObserver.observe(chat, {
-      attributes: true,
-      attributeFilter: ['class', 'style', 'hidden']
-    });
-  }
+  chatObserver.observe(chat, {
+    attributes: true,
+    attributeFilter: ['class']
+  });
 
-  // Скрываем после добавления отправленного сообщения
+  // Скрытие после появления нового сообщения.
   const messages = document.getElementById('messages');
 
   if (messages) {
     const messageObserver = new MutationObserver(() => {
-      hideKeyboard();
+      if (!keyboard.hidden) hideKeyboard();
     });
 
     messageObserver.observe(messages, {
@@ -2618,8 +2640,18 @@ if (chatPanel && resizeHandle) {
     });
   }
 
+  // Пересчёт высоты при изменении размера клавиатуры.
+  if (window.ResizeObserver) {
+    const resizeObserver = new ResizeObserver(() => {
+      if (!keyboard.hidden) updateChatPosition();
+    });
+
+    resizeObserver.observe(keyboard);
+  }
+
   renderKeyboard();
 
-  console.log('Hikari keyboard v2 ready');
+  console.log('Hikari glass keyboard v3 ready');
 })();
+
 
