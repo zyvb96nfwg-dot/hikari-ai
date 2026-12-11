@@ -742,34 +742,36 @@ body.profile-open #profileBackdrop {
   }
 }
 
-/* ===== HIKARI CUSTOM KEYBOARD ===== */
+
+/* ===== HIKARI CUSTOM KEYBOARD v5 ===== */
 
 .hikari-keyboard {
+  position: fixed;
+  z-index: 9999;
+  left: 0;
+  right: 0;
+  bottom: 0;
   width: 100%;
-  padding: 12px 8px calc(12px + env(safe-area-inset-bottom));
-  background: rgba(18, 20, 29, 0.96);
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 12px 8px calc(14px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  background: rgba(18, 20, 29, .96);
+  border-top: 1px solid rgba(255, 255, 255, .12);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  box-sizing: border-box;
   user-select: none;
   -webkit-user-select: none;
-  animation: hikariKeyboardIn 0.22s ease-out;
+  transform: translateY(0);
+  opacity: 1;
+  transition: transform .22s ease, opacity .22s ease;
 }
 
 .hikari-keyboard[hidden] {
   display: none !important;
 }
 
-@keyframes hikariKeyboardIn {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.hikari-keyboard:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(20px);
 }
 
 .keyboard-toolbar {
@@ -783,13 +785,13 @@ body.profile-open #profileBackdrop {
 .keyboard-row button {
   min-width: 0;
   min-height: 43px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255,255,255,.09);
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.09);
-  color: rgba(255, 255, 255, 0.95);
+  background: rgba(255,255,255,.09);
+  color: rgba(255,255,255,.95);
+  font: inherit;
   font-size: 17px;
-  font-family: inherit;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 2px 4px rgba(0,0,0,.18);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
@@ -819,8 +821,8 @@ body.profile-open #profileBackdrop {
 
 .keyboard-row button:active,
 .keyboard-toolbar button:active {
-  background: rgba(255, 255, 255, 0.23);
-  transform: scale(0.96);
+  background: rgba(255,255,255,.23);
+  transform: scale(.96);
 }
 
 .keyboard-bottom-row {
@@ -830,12 +832,17 @@ body.profile-open #profileBackdrop {
 .keyboard-bottom-row .keyboard-space {
   flex: 5;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.75);
+  color: rgba(255,255,255,.75);
 }
 
 .keyboard-bottom-row button:first-child,
 .keyboard-bottom-row button:last-child {
   flex: 1;
+}
+
+body.hikari-keyboard-open .chat:not(.collapsed) {
+  bottom: calc(var(--hikari-keyboard-height, 290px) + 8px);
+  max-height: calc(100dvh - var(--hikari-keyboard-height, 290px) - 20px);
 }
 
 @media (max-width: 380px) {
@@ -848,5 +855,3 @@ body.profile-open #profileBackdrop {
     font-size: 15px;
   }
 }
-
-  
