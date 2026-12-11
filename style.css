@@ -66,7 +66,7 @@ body {
   padding: 12px;
   display: flex;
   flex-direction: column;
-  max-height: calc(100dvh - 76px - 8px);
+  max-height: calc(100dvh - 84px);
   background: rgba(18,24,42,.38);
   border: 1px solid rgba(255,255,255,.28);
   border-radius: 28px;
