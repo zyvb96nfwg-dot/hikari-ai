@@ -742,41 +742,52 @@ body.profile-open #profileBackdrop {
   }
 }
 
-/* ===== HIKARI GLASS KEYBOARD v2 ===== */
+
+/* ===== HIKARI GLASS KEYBOARD v3 ===== */
 
 .hikari-keyboard {
   position: fixed;
-  z-index: 9999;
+  z-index: 40;
   left: 0;
   right: 0;
   bottom: 0;
 
   width: 100%;
-  padding: 12px 9px calc(14px + env(safe-area-inset-bottom));
+  padding: 12px 10px calc(14px + env(safe-area-inset-bottom));
 
   box-sizing: border-box;
 
-  background: rgba(215, 225, 245, 0.13);
-  border-top: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 22px 22px 0 0;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(220, 230, 255, 0.19),
+      rgba(120, 140, 190, 0.12)
+    );
 
-  backdrop-filter: blur(35px) saturate(180%);
+  border: 1px solid rgba(255,255,255,.25);
+  border-bottom: 0;
+  border-radius: 25px 25px 0 0;
+
   -webkit-backdrop-filter: blur(35px) saturate(180%);
+  backdrop-filter: blur(35px) saturate(180%);
 
   box-shadow:
-    0 -10px 40px rgba(0, 0, 0, 0.16),
-    inset 0 1px rgba(255, 255, 255, 0.18);
+    0 -12px 40px rgba(0,0,0,.18),
+    inset 0 1px 0 rgba(255,255,255,.22);
 
   opacity: 0;
+  visibility: hidden;
   transform: translateY(105%);
   pointer-events: none;
 
   transition:
-    transform 0.26s cubic-bezier(0.2, 0.75, 0.25, 1),
-    opacity 0.2s ease;
+    transform .28s cubic-bezier(.2,.75,.25,1),
+    opacity .22s ease,
+    visibility .28s ease;
 
   user-select: none;
   -webkit-user-select: none;
+  touch-action: manipulation;
 }
 
 .hikari-keyboard[hidden] {
@@ -785,88 +796,137 @@ body.profile-open #profileBackdrop {
 
 .hikari-keyboard.is-visible {
   opacity: 1;
+  visibility: visible;
   transform: translateY(0);
   pointer-events: auto;
 }
 
-.keyboard-toolbar {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 13px;
+/* Чат поднимается над клавиатурой */
+body.hikari-keyboard-open .chat:not(.collapsed) {
+  bottom: calc(var(--hikari-keyboard-height, 290px) + 8px);
+  max-height: calc(100dvh - var(--hikari-keyboard-height, 290px) - 20px);
+  transition:
+    bottom .28s cubic-bezier(.2,.75,.25,1),
+    max-height .28s ease,
+    height .28s ease;
 }
 
-.keyboard-toolbar button,
-.keyboard-row button {
-  color: rgba(255, 255, 255, 0.96);
-  font-family: inherit;
-  font-weight: 400;
+/* Верхняя панель */
+.hikari-keyboard .keyboard-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
 
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.19);
+.hikari-keyboard .keyboard-toolbar button {
+  min-width: 62px;
+  height: 43px;
+  padding: 0 15px;
+
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 14px;
+
+  background: rgba(255,255,255,.17);
 
   box-shadow:
-    inset 0 1px rgba(255, 255, 255, 0.13),
-    0 3px 8px rgba(0, 0, 0, 0.10);
+    inset 0 1px 0 rgba(255,255,255,.18),
+    0 3px 10px rgba(0,0,0,.08);
 
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
 }
 
-.keyboard-toolbar button {
-  min-width: 62px;
-  height: 45px;
-  border-radius: 14px;
-  font-size: 15px;
-}
-
-.keyboard-keys {
+/* Ряды клавиш */
+.hikari-keyboard .keyboard-keys {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
 }
 
-.keyboard-row {
+.hikari-keyboard .keyboard-row {
   display: flex;
   justify-content: center;
   gap: 5px;
   width: 100%;
 }
 
-.keyboard-row button {
-  flex: 1;
+.hikari-keyboard .keyboard-row button {
+  flex: 1 1 0;
   min-width: 0;
-  height: 49px;
+  height: 48px;
   padding: 0 2px;
-  border-radius: 11px;
+
+  color: rgba(255,255,255,.97);
+  font-family: inherit;
   font-size: 19px;
+  font-weight: 400;
+
+  border: 1px solid rgba(255,255,255,.23);
+  border-radius: 12px;
+
+  background:
+    linear-gradient(
+      150deg,
+      rgba(255,255,255,.23),
+      rgba(255,255,255,.10)
+    );
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.19),
+    0 3px 7px rgba(0,0,0,.10);
+
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
-.keyboard-bottom-row {
-  margin-top: 4px;
+.hikari-keyboard .keyboard-bottom-row {
+  margin-top: 3px;
 }
 
-.keyboard-bottom-row .keyboard-space {
+.hikari-keyboard .keyboard-bottom-row .keyboard-space {
   flex: 4;
   font-size: 14px;
 }
 
-.keyboard-row button:active,
-.keyboard-toolbar button:active {
-  background: rgba(255, 255, 255, 0.30);
-  transform: scale(0.95);
+.hikari-keyboard .keyboard-row button:active,
+.hikari-keyboard .keyboard-toolbar button:active {
+  background: rgba(255,255,255,.32);
+  transform: scale(.96);
 }
 
+/* Узкие экраны */
 @media (max-width: 380px) {
-  .keyboard-row {
+  .hikari-keyboard {
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+
+  .hikari-keyboard .keyboard-row {
     gap: 3px;
   }
 
-  .keyboard-row button {
+  .hikari-keyboard .keyboard-row button {
     height: 44px;
     font-size: 17px;
   }
 }
+
+/* Положение чата на маленьком экране */
+@media (max-width: 480px) {
+  body.hikari-keyboard-open .chat:not(.collapsed) {
+    left: 8px;
+    right: 8px;
+    width: auto;
+  }
+}
+
+  
