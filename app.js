@@ -1593,7 +1593,6 @@ body: JSON.stringify({
 
   } finally {
     busy = false;
-    input.focus();
   }
 }
 
@@ -2242,22 +2241,23 @@ function fitChatToLastMessage() {
 if (chatPanel) {
   // Автоматическое сворачивание
   document.addEventListener('click', event => {
-    if (
-      event.target.closest('.chat') ||
-      event.target.closest('#settingsOpen') ||
-      event.target.closest('#profileOpen') ||
-      event.target.closest('#settingsMenu') ||
-      event.target.closest('#outfitPicker') ||
-      event.target.closest('#profileDrawer')
-    ) {
-      return;
-    }
+  if (
+    event.target.closest('.chat') ||
+    event.target.closest('#hikariKeyboard') ||
+    event.target.closest('#settingsOpen') ||
+    event.target.closest('#profileOpen') ||
+    event.target.closest('#settingsMenu') ||
+    event.target.closest('#outfitPicker') ||
+    event.target.closest('#profileDrawer')
+  ) {
+    return;
+  }
 
-    chatPanel.style.height = '';
-    chatPanel.classList.remove('is-resized');
-    chatManuallyResized = false;
-    chatPanel.classList.add('collapsed');
-  });
+  chatPanel.style.height = '';
+  chatPanel.classList.remove('is-resized');
+  chatManuallyResized = false;
+  chatPanel.classList.add('collapsed');
+});
 
   // Разворачивание с подгонкой размера
   chatPanel.addEventListener('click', () => {
