@@ -2228,7 +2228,7 @@ function fitChatToLastMessage() {
     resizeHandle.getBoundingClientRect().height +
     padding + borders + gap + margin;
 
-  const maxHeight = window.innerHeight * 0.75;
+  const maxHeight = window.innerHeight * 100;
 
   chatPanel.style.height =
     `${Math.min(maxHeight, desiredHeight)}px`;
