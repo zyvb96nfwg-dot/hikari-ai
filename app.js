@@ -2522,72 +2522,93 @@ if (chatPanel && resizeHandle) {
 
   /* ---------- СОЗДАНИЕ КЛАВИАТУРЫ ---------- */
 
-  function renderKeyboard() {
-    keysContainer.replaceChildren();
+  
+function renderKeyboard() {
+  keysContainer.replaceChildren();
 
-    const rows = numbersMode
-      ? layouts.numbers
-      : layouts[language];
+  const rows = numbersMode
+    ? layouts.numbers
+    : layouts[language];
 
-    rows.forEach(row => {
-      const rowElement = document.createElement('div');
-      rowElement.className = 'keyboard-row';
+  rows.forEach((row, index) => {
+    const rowElement = document.createElement('div');
+    rowElement.className = 'keyboard-row';
 
-      row.split(' ').forEach(letter => {
-        const button = document.createElement('button');
+    const letters = row.split(' ');
+    const isLastRow = index === rows.length - 1;
 
-        button.type = 'button';
+    if (isLastRow) {
+      const shiftButton = document.createElement('button');
+      shiftButton.type = 'button';
+      shiftButton.textContent = '⇧';
+      shiftButton.dataset.kbAction = 'shift';
+      shiftButton.setAttribute('aria-label', 'Изменить регистр');
+      rowElement.appendChild(shiftButton);
+    }
 
-        const displayed = shiftActive
-          ? letter.toUpperCase()
-          : letter;
+    letters.forEach(letter => {
+      const button = document.createElement('button');
+      button.type = 'button';
 
-        button.textContent = displayed;
-        button.dataset.key = displayed;
+      const displayed = shiftActive
+        ? letter.toUpperCase()
+        : letter;
 
-        rowElement.appendChild(button);
-      });
-
-      keysContainer.appendChild(rowElement);
+      button.textContent = displayed;
+      button.dataset.key = displayed;
+      rowElement.appendChild(button);
     });
 
-    const bottomRow = document.createElement('div');
-    bottomRow.className = 'keyboard-row keyboard-bottom-row';
-
-    const shiftButton = document.createElement('button');
-    shiftButton.type = 'button';
-    shiftButton.textContent = '⇧';
-    shiftButton.dataset.kbAction = 'shift';
-
-    const spaceButton = document.createElement('button');
-    spaceButton.type = 'button';
-    spaceButton.textContent = 'Пробел';
-    spaceButton.className = 'keyboard-space';
-    spaceButton.dataset.kbAction = 'space';
-
-    const backspaceButton = document.createElement('button');
-    backspaceButton.type = 'button';
-    backspaceButton.textContent = '⌫';
-    backspaceButton.dataset.kbAction = 'backspace';
-
-    const enterButton = document.createElement('button');
-    enterButton.type = 'button';
-    enterButton.textContent = '↵';
-    enterButton.dataset.kbAction = 'enter';
-
-    bottomRow.append(
-      shiftButton,
-      spaceButton,
-      backspaceButton,
-      enterButton
-    );
-
-    keysContainer.appendChild(bottomRow);
-
-    if (!keyboard.hidden) {
-      requestAnimationFrame(updateChatPosition);
+    if (isLastRow) {
+      const backspaceButton = document.createElement('button');
+      backspaceButton.type = 'button';
+      backspaceButton.textContent = '⌫';
+      backspaceButton.dataset.kbAction = 'backspace';
+      backspaceButton.setAttribute('aria-label', 'Удалить символ');
+      rowElement.appendChild(backspaceButton);
     }
+
+    keysContainer.appendChild(rowElement);
+  });
+
+  const bottomRow = document.createElement('div');
+  bottomRow.className = 'keyboard-row keyboard-bottom-row';
+
+  const languageButton = document.createElement('button');
+  languageButton.type = 'button';
+  languageButton.textContent = language === 'ru' ? 'EN' : 'РУ';
+  languageButton.dataset.kbAction = 'language';
+
+  const numbersButton = document.createElement('button');
+  numbersButton.type = 'button';
+  numbersButton.textContent = numbersMode ? 'АБВ' : '123';
+  numbersButton.dataset.kbAction = 'numbers';
+
+  const spaceButton = document.createElement('button');
+  spaceButton.type = 'button';
+  spaceButton.textContent = 'Пробел';
+  spaceButton.className = 'keyboard-space';
+  spaceButton.dataset.kbAction = 'space';
+
+  const enterButton = document.createElement('button');
+  enterButton.type = 'button';
+  enterButton.textContent = '↵';
+  enterButton.dataset.kbAction = 'enter';
+
+  bottomRow.append(
+    languageButton,
+    numbersButton,
+    spaceButton,
+    enterButton
+  );
+
+  keysContainer.appendChild(bottomRow);
+
+  if (!keyboard.hidden) {
+    requestAnimationFrame(updateChatPosition);
   }
+}
+
 
   /* ---------- СИСТЕМНАЯ КЛАВИАТУРА ---------- */
 
