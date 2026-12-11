@@ -66,7 +66,7 @@ body {
   padding: 12px;
   display: flex;
   flex-direction: column;
-  max-height: 75dvh;
+  max-height: calc(100dvh - 100px - 24px);
   background: rgba(18,24,42,.38);
   border: 1px solid rgba(255,255,255,.28);
   border-radius: 28px;
@@ -891,19 +891,7 @@ body.profile-open #profileBackdrop {
 
 body.hikari-keyboard-open .chat:not(.collapsed) {
   bottom: calc(var(--hikari-keyboard-height, 290px) + 8px);
-  max-height: calc(100dvh - var(--hikari-keyboard-height, 290px) - 20px);
-}
-
-@media (max-width: 380px) {
-  .keyboard-row {
-    gap: 3px;
-  }
-
-  .keyboard-row button {
-    min-height: 40px;
-    font-size: 15px;
-    border-radius: 9px;
-  }
+  max-height: calc(100dvh - var(--hikari-keyboard-height, 290px) - 124px);
 }
 
 /* Переключатели языка и цифр находятся в нижнем ряду */
