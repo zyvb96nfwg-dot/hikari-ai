@@ -2627,6 +2627,30 @@ function renderKeyboard() {
       showKeyboard();
     }
   });
+  
+  // Скрываем клавиатуру при нажатии на область сообщений.
+  chat.addEventListener('click', event => {
+    const target = event.target;
+
+    // Не скрываем при нажатии на поле ввода и элементы управления.
+    if (
+      target.closest('#message') ||
+      target.closest('#hikariKeyboard') ||
+      target.closest('#attachButton') ||
+      target.closest('#voiceToggle') ||
+      target.closest('#listenToggle') ||
+      target.closest('#fileInput') ||
+      target.closest('button') ||
+      target.closest('input') ||
+      target.closest('textarea') ||
+      target.closest('a')
+    ) {
+      return;
+    }
+
+    hideKeyboard();
+  });
+
 
   /* ---------- НАЖАТИЯ ---------- */
 
