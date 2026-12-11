@@ -906,3 +906,26 @@ body.hikari-keyboard-open .chat:not(.collapsed) {
   }
 }
 
+/* Переключатели языка и цифр находятся в нижнем ряду */
+.keyboard-toolbar button[data-kb-action="language"],
+.keyboard-toolbar button[data-kb-action="numbers"] {
+  display: none !important;
+}
+
+/* Нижний ряд: язык, цифры, пробел и Enter */
+.keyboard-bottom-row {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+}
+
+.keyboard-bottom-row button {
+  flex: 1;
+  min-width: 0;
+}
+
+.keyboard-bottom-row .keyboard-space {
+  flex: 5;
+  font-size: 13px;
+}
+
