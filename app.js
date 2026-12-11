@@ -2320,7 +2320,9 @@ if (chatPanel && resizeHandle) {
     if (activePointer !== event.pointerId) return;
 
     const difference = startY - event.clientY;
-    const maxHeight = window.innerHeight * 0.84;
+    const maxHeight =
+  parseFloat(getComputedStyle(chatPanel).maxHeight) ||
+  (window.innerHeight - 84);
 
     const newHeight = Math.min(
       maxHeight,
