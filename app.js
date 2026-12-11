@@ -2330,3 +2330,236 @@ if (chatPanel && resizeHandle) {
   resizeHandle.addEventListener('pointerup', stopResize);
   resizeHandle.addEventListener('pointercancel', stopResize);
 }
+
+// ===== HIKARI CUSTOM KEYBOARD LOGIC =====
+
+(() => {
+  const messageInput = document.getElementById('message');
+  const keyboard = document.getElementById('hikariKeyboard');
+  const keyboardKeys = document.getElementById('keyboardKeys');
+
+  if (!messageInput || !keyboard || !keyboardKeys) {
+    console.warn('Hikari keyboard: required elements not found');
+    return;
+  }
+
+  if (keyboard.dataset.initialized === 'true') return;
+  keyboard.dataset.initialized = 'true';
+
+  let language = 'ru';
+  let numbersMode = false;
+  let shiftActive = false;
+
+  const layouts = {
+    ru: [
+      'й ц у к е н г ш щ з х',
+      'ф ы в а п р о л д ж э',
+      'я ч с м и т ь б ю'
+    ],
+    en: [
+      'q w e r t y u i o p',
+      'a s d f g h j k l',
+      'z x c v b n m'
+    ],
+    numbers: [
+      '1 2 3 4 5 6 7 8 9 0',
+      '- / : ; ( ) $ & @ "',
+      '. , ? ! \''
+    ]
+  };
+
+  function showKeyboard() {
+    keyboard.hidden = false;
+    keyboard.scrollIntoView({
+      behavior: 'smooth',
+      block: 'nearest'
+    });
+  }
+
+  function hideKeyboard() {
+    keyboard.hidden = true;
+    messageInput.blur();
+  }
+
+  function insertText(text) {
+    const start = messageInput.selectionStart ?? messageInput.value.length;
+    const end = messageInput.selectionEnd ?? start;
+
+    messageInput.value =
+      messageInput.value.slice(0, start) +
+      text +
+      messageInput.value.slice(end);
+
+    const cursor = start + text.length;
+
+    messageInput.focus({ preventScroll: true });
+
+    try {
+      messageInput.setSelectionRange(cursor, cursor);
+    } catch (_) {}
+
+    messageInput.dispatchEvent(
+      new Event('input', { bubbles: true })
+    );
+  }
+
+  function renderKeyboard() {
+    keyboardKeys.replaceChildren();
+
+    const rows = numbersMode
+      ? layouts.numbers
+      : layouts[language];
+
+    rows.forEach(row => {
+      const rowElement = document.createElement('div');
+      rowElement.className = 'keyboard-row';
+
+      row.split(' ').forEach(letter => {
+        const button = document.createElement('button');
+        button.type = 'button';
+
+        const displayed = shiftActive
+          ? letter.toUpperCase()
+          : letter;
+
+        button.textContent = displayed;
+        button.dataset.key = displayed;
+
+        rowElement.appendChild(button);
+      });
+
+      keyboardKeys.appendChild(rowElement);
+    });
+
+    const bottomRow = document.createElement('div');
+    bottomRow.className = 'keyboard-row keyboard-bottom-row';
+
+    const shiftButton = document.createElement('button');
+    shiftButton.type = 'button';
+    shiftButton.textContent = '⇧';
+    shiftButton.dataset.kbAction = 'shift';
+
+    const spaceButton = document.createElement('button');
+    spaceButton.type = 'button';
+    spaceButton.className = 'keyboard-space';
+    spaceButton.textContent = 'Пробел';
+    spaceButton.dataset.kbAction = 'space';
+
+    const backspaceButton = document.createElement('button');
+    backspaceButton.type = 'button';
+    backspaceButton.textContent = '⌫';
+    backspaceButton.dataset.kbAction = 'backspace';
+
+    const enterButton = document.createElement('button');
+    enterButton.type = 'button';
+    enterButton.textContent = '↵';
+    enterButton.dataset.kbAction = 'enter';
+
+    bottomRow.append(
+      shiftButton,
+      spaceButton,
+      backspaceButton,
+      enterButton
+    );
+
+    keyboardKeys.appendChild(bottomRow);
+  }
+
+  // Не вызываем системную клавиатуру iPhone
+  messageInput.readOnly = true;
+  messageInput.setAttribute('inputmode', 'none');
+
+  messageInput.addEventListener('focus', showKeyboard);
+  messageInput.addEventListener('click', showKeyboard);
+
+  // Не позволяем кнопкам клавиатуры убирать фокус с поля
+  keyboard.addEventListener('pointerdown', event => {
+    if (event.target.closest('button')) {
+      event.preventDefault();
+    }
+  });
+
+  keyboard.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+
+    const key = button.dataset.key;
+    const action = button.dataset.kbAction;
+
+    if (key !== undefined) {
+      insertText(key);
+      if (shiftActive) {
+        shiftActive = false;
+        renderKeyboard();
+      }
+      return;
+    }
+
+    switch (action) {
+      case 'language':
+        numbersMode = false;
+        language = language === 'ru' ? 'en' : 'ru';
+        shiftActive = false;
+        renderKeyboard();
+        break;
+
+      case 'numbers':
+        numbersMode = !numbersMode;
+        shiftActive = false;
+        renderKeyboard();
+        break;
+
+      case 'shift':
+        shiftActive = !shiftActive;
+        renderKeyboard();
+        break;
+
+      case 'space':
+        insertText(' ');
+        break;
+
+      case 'backspace': {
+        const start = messageInput.selectionStart ?? messageInput.value.length;
+        const end = messageInput.selectionEnd ?? start;
+
+        if (start === end && start > 0) {
+          messageInput.setSelectionRange(start - 1, end);
+        }
+
+        if (start > 0 || end > start) {
+          const from = messageInput.selectionStart;
+          const to = messageInput.selectionEnd;
+
+          messageInput.value =
+            messageInput.value.slice(0, from) +
+            messageInput.value.slice(to);
+
+          messageInput.setSelectionRange(from, from);
+          messageInput.dispatchEvent(
+            new Event('input', { bubbles: true })
+          );
+        }
+        break;
+      }
+
+      case 'enter':
+        messageInput.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'Enter',
+            code: 'Enter',
+            bubbles: true,
+            cancelable: true
+          })
+        );
+        break;
+
+      case 'hide':
+        hideKeyboard();
+        break;
+    }
+  });
+
+  renderKeyboard();
+
+  console.log('Hikari custom keyboard initialized');
+})();
