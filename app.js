@@ -2316,44 +2316,26 @@ if (chatPanel && resizeHandle) {
     resizeHandle.setPointerCapture(event.pointerId);
   });
 
+  
   resizeHandle.addEventListener('pointermove', event => {
     if (activePointer !== event.pointerId) return;
 
     const difference = startY - event.clientY;
+
     const settingsButton = document.querySelector('#settingsOpen');
-const profileButton = document.querySelector('#profileOpen');
+    const profileButton = document.querySelector('#profileOpen');
 
-const buttonsBottom = Math.max(
-  settingsButton.getBoundingClientRect().bottom,
-  profileButton.getBoundingClientRect().bottom
-);
+    const buttonsBottom = Math.max(
+      settingsButton.getBoundingClientRect().bottom,
+      profileButton.getBoundingClientRect().bottom
+    );
 
-const chatBottom = chatPanel.getBoundingClientRect().bottom;
+    const chatBottom = chatPanel.getBoundingClientRect().bottom;
 
-
-const difference = startY - event.clientY;
-
-const settingsButton = document.querySelector('#settingsOpen');
-const profileButton = document.querySelector('#profileOpen');
-
-const buttonsBottom = Math.max(
-  settingsButton.getBoundingClientRect().bottom,
-  profileButton.getBoundingClientRect().bottom
-);
-
-const chatBottom = chatPanel.getBoundingClientRect().bottom;
-
-// Максимальная высота до кнопок с отступом 16 px
-const maxHeight = Math.max(
-  0,
-  chatBottom - buttonsBottom - 16
-);
-
-const newHeight = Math.min(
-  maxHeight,
-  Math.max(standardChatHeight, startHeight + difference)
-);
-
+    const maxHeight = Math.max(
+      0,
+      chatBottom - buttonsBottom - 16
+    );
 
     const newHeight = Math.min(
       maxHeight,
@@ -2361,10 +2343,9 @@ const newHeight = Math.min(
     );
 
     chatPanel.style.height = `${newHeight}px`;
-
-    // Оставляем последние сообщения видимыми
     messages.scrollTop = messages.scrollHeight;
   });
+
 
   function stopResize(event) {
     if (activePointer !== event.pointerId) return;
