@@ -2330,10 +2330,30 @@ const buttonsBottom = Math.max(
 
 const chatBottom = chatPanel.getBoundingClientRect().bottom;
 
+
+const difference = startY - event.clientY;
+
+const settingsButton = document.querySelector('#settingsOpen');
+const profileButton = document.querySelector('#profileOpen');
+
+const buttonsBottom = Math.max(
+  settingsButton.getBoundingClientRect().bottom,
+  profileButton.getBoundingClientRect().bottom
+);
+
+const chatBottom = chatPanel.getBoundingClientRect().bottom;
+
+// Максимальная высота до кнопок с отступом 16 px
 const maxHeight = Math.max(
-  220,
+  0,
   chatBottom - buttonsBottom - 16
 );
+
+const newHeight = Math.min(
+  maxHeight,
+  Math.max(standardChatHeight, startHeight + difference)
+);
+
 
     const newHeight = Math.min(
       maxHeight,
